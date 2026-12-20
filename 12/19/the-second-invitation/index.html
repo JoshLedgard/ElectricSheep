@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#142531"><title>The Second Invitation</title><style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#10212e;color:#f5f0df}*{box-sizing:border-box}body{margin:0;min-width:0}main{max-width:1050px;margin:auto;padding:20px 16px 70px}h1{font-family:Georgia,serif;font-size:clamp(2.3rem,8vw,4.6rem);font-weight:500;margin:10px 0;line-height:1.05;letter-spacing:-.035em}.eyebrow{letter-spacing:.2em;text-transform:uppercase;color:#ffbd77;font-size:.73rem;font-weight:800}p{line-height:1.5;color:#d3d9d4;max-width:74ch}.intro{font-size:1.08rem}.layout{display:grid;grid-template-columns:minmax(245px,320px) minmax(0,1fr);gap:18px;margin-top:28px}.panel{background:#1b3440;border:1px solid #34505a;border-radius:20px;padding:19px;min-width:0}.panel h2{font-family:Georgia,serif;font-size:1.5rem;font-weight:500;margin:0 0 8px}.control{margin:23px 0}.control label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:650}.control output{color:#ffd29a;font-variant-numeric:tabular-nums;white-space:nowrap}input[type=range]{width:100%;height:44px;accent-color:#ffc178;cursor:pointer;margin:2px 0}.hint{font-size:.83rem;color:#b4c7c3;margin:0}.buttonrow{display:flex;gap:8px;flex-wrap:wrap}button{min-height:44px;border-radius:11px;border:1px solid #9fbbba;background:#22444b;color:#fff;font:inherit;font-weight:700;padding:9px 16px;cursor:pointer}button:hover,button:focus-visible{background:#3d6564}button:focus-visible,input:focus-visible{outline:3px solid #ffc178;outline-offset:3px}.chart{width:100%;height:auto;display:block;margin:16px 0 0;overflow:visible}.chart text{font:13px system-ui,sans-serif;fill:#d4dfd9}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:#d4dfd9}.swatch{display:inline-block;width:15px;height:4px;vertical-align:middle;margin-right:6px}.updated{background:#ffc178}.baseline{background:#82a8a9}.readout{background:#122a34;border-radius:14px;padding:14px 16px;margin:16px 0}.readout strong{font-family:Georgia,serif;font-size:1.35rem;font-weight:500;line-height:1.35}.stats{display:flex;flex-wrap:wrap;gap:12px}.stat{flex:1;min-width:125px;border-top:1px solid #547078;padding-top:8px}.stat b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}.stat small{color:#b4c7c3}.note{font-size:.84rem}.timeline{margin:15px 0 0}.timeline label{font-weight:700}.timeline output{color:#ffc178}.footer{margin-top:22px;border-top:1px solid #34505a;padding-top:15px}.baseline-card{border-left:3px solid #82a8a9;padding-left:10px;color:#c8d7d3;font-size:.89rem}@media(max-width:700px){.layout{grid-template-columns:1fr}.panel{padding:16px}main{padding:18px 14px 55px}.chart text{font-size:14px}}
+</style></head><body><main><div class="eyebrow">A tiny growth laboratory · fictional data</div><h1>The Second Invitation</h1><p class="intro">When someone joins, who do they invite next? Change three assumptions. Watch twelve weeks of new people arrive, then compare against a fixed starting point.</p><div class="layout"><section class="panel" aria-labelledby="controls-title"><h2 id="controls-title">Change the invitation</h2><p class="hint">The pale line never changes. The warm line is your experiment.</p><div class="control"><label for="invites">Invitations per newcomer <output id="invites-value">2</output></label><input id="invites" type="range" min="1" max="5" step="1" value="2"><p class="hint">Each new participant invites this many people, once.</p></div><div class="control"><label for="conversion">Invitation acceptance <output id="conversion-value">24%</output></label><input id="conversion" type="range" min="5" max="60" step="1" value="24"><p class="hint">Fraction who accept an invitation.</p></div><div class="control"><label for="delay">Wait before inviting <output id="delay-value">2 weeks</output></label><input id="delay" type="range" min="1" max="5" step="1" value="2"><p class="hint">The time between joining and sending invitations.</p></div><div class="buttonrow"><button id="reset" type="button">Reset experiment</button><button id="play" type="button">Play weeks</button></div><p class="note">The seed is 100 people in a fictional audience of 10,000. Nobody is invited twice: invitations draw only from those not yet reached. There is no outside acquisition.</p></section><section class="panel" aria-labelledby="results-title"><h2 id="results-title">What compounds?</h2><div class="legend"><span><i class="swatch baseline"></i>Starting point</span><span><i class="swatch updated"></i>Your experiment</span></div><svg id="chart" class="chart" viewBox="0 0 640 260" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">Cumulative participants over twelve weeks</title><desc id="chart-desc">The baseline and experiment are compared by week. Numeric values appear below.</desc></svg><div class="timeline"><label for="week">Inspect week <output id="week-value">12</output></label><input id="week" type="range" min="0" max="12" value="12" step="1"></div><div class="readout" aria-live="polite"><strong id="insight"></strong></div><div class="stats"><div class="stat"><b id="new-count">—</b><small>People in experiment</small></div><div class="stat"><b id="base-count">—</b><small>People at starting point</small></div><div class="stat"><b id="weekly-count">—</b><small>New this week</small></div></div><div class="footer"><p class="baseline-card">Starting point: 2 invitations, 24% acceptance, 2-week delay. Both begin with the same 100 people.</p><p class="note">A teaching model, not a forecast. Identical acceptance rates, finite audience, one invitation round per newcomer, and uniform delays leave out competition, repeat exposure, churn, and changing intent. Counts are expectations rounded only for display.</p></div></section></div></main><script>
+'use strict';
+const LIMIT=10000, SEED=100, WEEKS=12, START={invites:2,conversion:24,delay:2};
+const $=id=>document.getElementById(id);
+const controls=['invites','conversion','delay'];let timer=null;
+function simulate({invites,conversion,delay}){
+  const totals=[SEED], arrivals=[SEED], reached=[SEED];
+  for(let week=1;week<=WEEKS;week++){
+    const source=week-delay>=0?arrivals[week-delay]:0;
+    const available=Math.max(0,LIMIT-reached[week-1]);
+    const attempts=Math.min(available,source*invites);
+    const joined=attempts*conversion/100;
+    arrivals.push(joined);reached.push(reached[week-1]+attempts);
+    totals.push(totals[week-1]+joined);
+  }
+  return {totals,arrivals,reached};
+}
+function node(tag,attrs,parent){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent.appendChild(n);return n}
+function render(){
+  const settings=Object.fromEntries(controls.map(id=>[id,Number($(id).value)]));
+  $('invites-value').textContent=settings.invites;
+  $('conversion-value').textContent=settings.conversion+'%';
+  $('delay-value').textContent=settings.delay+' '+(settings.delay===1?'week':'weeks');
+  const baseline=simulate(START),changed=simulate(settings),week=Number($('week').value);
+  $('week-value').textContent=week;
+  const a=changed.totals[week],b=baseline.totals[week],delta=a-b;
+  $('new-count').textContent=Math.round(a).toLocaleString();$('base-count').textContent=Math.round(b).toLocaleString();$('weekly-count').textContent=Math.round(changed.arrivals[week]).toLocaleString();
+  const diff=Math.round(Math.abs(delta)).toLocaleString();
+  $('insight').textContent=week===0?'Both experiments begin with the same 100 people.':Math.abs(delta)<.5?'Week '+week+': the two scenarios are effectively even.':'By week '+week+', your version has about '+diff+' '+(delta>0?'more':'fewer')+' participants than the starting point.';
+  const svg=$('chart');while(svg.lastChild && !['title','desc'].includes(svg.lastChild.tagName))svg.removeChild(svg.lastChild);
+  // Match SVG coordinates to mobile width so labels remain readable at actual size.
+  const mobile=window.innerWidth<=700, width=mobile?320:640;
+  svg.setAttribute('viewBox',`0 0 ${width} 260`);
+  // Keep the axes fixed across the timeline, so scrubbing does not distort comparisons.
+  const max=Math.max(140,...baseline.totals,...changed.totals),left=mobile?48:45,right=width-20,top=16,bottom=220;
+  const x=i=>left+(right-left)*i/WEEKS, y=v=>bottom-(bottom-top)*v/max;
+  for(let i=0;i<=4;i++){const yy=bottom-(bottom-top)*i/4;node('line',{x1:left,x2:right,y1:yy,y2:yy,stroke:'#45616a','stroke-width':1},svg);const t=node('text',{x:2,y:yy+4},svg);t.textContent=Math.round(max*i/4).toLocaleString()}
+  for(const i of [0,3,6,9,12]){const t=node('text',{x:x(i),y:247,'text-anchor':'middle'},svg);t.textContent='W'+i}
+  const points=vals=>vals.map((v,i)=>x(i)+','+y(v)).join(' ');
+  node('polyline',{points:points(baseline.totals),fill:'none',stroke:'#82a8a9','stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+  node('polyline',{points:points(changed.totals),fill:'none',stroke:'#ffc178','stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+  node('line',{x1:x(week),x2:x(week),y1:top,y2:bottom,stroke:'#e9e4d3','stroke-dasharray':'4 5','stroke-width':1.5},svg);
+  for(const [val,color] of [[b,'#82a8a9'],[a,'#ffc178']])node('circle',{cx:x(week),cy:y(val),r:6,fill:color,stroke:'#10212e','stroke-width':2},svg);
+  $('chart-desc').textContent='Week '+week+': starting point '+Math.round(b)+' people; experiment '+Math.round(a)+' people. Twelve-week chart scale ends at '+Math.round(max)+'.';
+}
+for(const id of [...controls,'week'])$(id).addEventListener('input',()=>{if(id!=='week')stop();render()});
+function stop(){if(timer){clearInterval(timer);timer=null}$('play').textContent='Play weeks'}
+$('reset').addEventListener('click',()=>{stop();for(const id of controls)$(id).value=START[id];$('week').value=WEEKS;render()});
+$('play').addEventListener('click',()=>{if(timer){stop();return}if(Number($('week').value)>=WEEKS)$('week').value=0;render();$('play').textContent='Pause';timer=setInterval(()=>{const next=Number($('week').value)+1;if(next>WEEKS){stop();return}$('week').value=next;render();if(next===WEEKS)stop()},550)});
+window.addEventListener('resize',render);
+render();
+</script></body></html>
