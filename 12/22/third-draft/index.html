@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Third Draft</title>
+<style>
+:root{color-scheme:light;--ink:#282222;--dim:#655450;--page:#f4efe6;--paper:#fffaf2;--line:#cfc0b1;--red:#9b382b;--green:#1c5747;--mono:ui-monospace,monospace}*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:clamp(16px,4vw,48px)}header{border-top:6px solid var(--ink);border-bottom:1px solid var(--line);padding:16px 0 21px;margin-bottom:20px}h1,h2,h3{margin:0}h1{font:700 clamp(52px,10vw,116px)/.98 Georgia,serif;letter-spacing:-.065em;margin:9px 0 14px}h2{font:700 28px/1.15 Georgia,serif}h3,.label{font:700 .76rem/1.35 var(--mono);letter-spacing:.09em;text-transform:uppercase}p{margin:.5em 0}.lead{max-width:50ch}.label{color:var(--red)}.frame{display:grid;gap:16px;align-items:start}.box,details{background:var(--paper);border:1px solid var(--line);padding:clamp(12px,2.3vw,22px);min-width:0}.strip,.controls,.decisions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.strip{justify-content:space-between;margin-bottom:13px}.status{font:700 .76rem/1.4 var(--mono);color:var(--green)}.units{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.units button{padding:0;min-width:44px}.proofs{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin:12px 0}.proof{min-width:0;padding:12px;background:var(--paper)}.proof p,.draft{font:1.1rem/1.48 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}.proof h3{color:var(--dim)}ins{background:#d8eddf;color:#143e32;text-decoration:underline;text-underline-offset:.15em}del{background:#f7e2db;color:#802d23}.key,.note{font-size:.87rem;color:var(--dim)}button,summary,textarea{font:inherit}button{min-height:44px;border:1px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);padding:7px 12px;cursor:pointer;font-weight:650}button[aria-pressed=true],.primary{background:var(--ink);color:var(--paper)}button:disabled{opacity:.43;cursor:not-allowed}:focus-visible{outline:3px solid #ad472b;outline-offset:3px}textarea{display:block;width:100%;min-height:88px;border:1px solid #8d7970;background:#fffdf8;color:var(--ink);padding:9px;resize:vertical}label{display:block;font-weight:650;margin-top:9px}.blend{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}.blend button{margin-top:8px}.draft{padding:12px 0;margin:8px 0 14px;border-block:1px solid var(--line);max-height:36rem;overflow:auto}.draft p{margin:0 0 .9em}.draft p:last-child{margin-bottom:0}.pending{color:var(--red);font-style:italic}.hint{min-height:1.5em;color:var(--red)}details{margin-top:16px}summary{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-weight:700}summary::before{content:'+';font:700 1.2rem var(--mono)}details[open] summary::before{content:'−'}.inputs{display:grid;gap:10px;margin-bottom:12px}[hidden]{display:none!important}@media(min-width:720px){.proofs,.inputs{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:940px){.frame{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}}
+.proof del+ins,.proof ins+del{margin-inline-start:.22em}
+</style>
+</head>
+<body><main>
+<header><div class="label">Offline editing desk / No. 03</div><h1>Third Draft</h1><p class="lead">One original, two rewrites. Keep the best version of each paragraph—or stitch the good bits together yourself.</p></header>
+<div class="frame">
+<section class="box" aria-labelledby="desk"><div class="strip"><h2 id="desk">Proof sheet</h2><span class="status" id="progress" aria-live="polite"></span></div><div id="units" class="units" aria-label="Go to paragraph"></div>
+<div class="strip"><span class="label" id="position"></span><div class="controls"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div></div>
+<div class="proofs"><div class="proof"><h3>Original</h3><p id="original"></p></div><div class="proof"><h3>Edit A</h3><p id="diff-a"></p></div><div class="proof"><h3>Edit B</h3><p id="diff-b"></p></div></div>
+<p class="key"><ins>Added</ins> · <del>Removed</del> · both edits are marked against the original.</p>
+<div class="decisions"><button type="button" id="keep">Keep original</button><button type="button" id="take-a">Use A</button><button type="button" id="take-b">Use B</button><button type="button" id="blend">Blend manually</button></div>
+<div class="blend" id="manual" hidden><label for="custom">Your paragraph</label><textarea id="custom" aria-describedby="manual-note"></textarea><p class="note" id="manual-note">Starts with the current choice, or Edit A if undecided. Borrow from either proof above.</p><div class="controls"><button class="primary" type="button" id="save">Save paragraph</button><button type="button" id="cancel">Cancel</button></div></div><p id="message" class="hint note" role="status"></p>
+</section>
+<section class="box" aria-labelledby="preview-label"><h2 id="preview-label">The third draft</h2><div id="preview" class="draft" aria-label="Assembled draft" tabindex="0"></div><button type="button" class="primary" id="download" aria-describedby="export-note">Download Markdown</button><p class="note" id="export-note"></p></section>
+</div>
+<details id="input-panel"><summary>Try it with your own drafts</summary><p class="note">Use the same number of paragraphs in the same order. Separate paragraphs with a blank line. This desk compares positions; it doesn’t infer moves or match sections. Up to 24 paragraphs and 12,000 characters per draft. Building a proof sheet replaces the current one.</p>
+<div class="inputs"><label>Original draft<textarea id="source-o"></textarea></label><label>Draft A<textarea id="source-a"></textarea></label><label>Draft B<textarea id="source-b"></textarea></label></div><div class="controls"><button id="load" type="button">Build proof sheet</button><button id="demo" type="button">Restore demo</button></div><p id="input-error" class="hint note" role="alert"></p></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const demo=[[
+'The library is opening a repair desk. Bring something that stopped working.',
+'Volunteers will look at small household items. We cannot promise repairs.',
+'Before you come, check that your item fits on a tabletop.',
+'When it is your turn, tell us what you have tried.'
+],[
+'The library is opening a repair desk. Bring something you would rather fix than replace.',
+'Volunteers will diagnose small household items. You may go home with a plan rather than a repair.',
+'Bring one item that fits on a tabletop.',
+'When it is your turn, tell us what you have tried.'
+],[
+'The library is opening a repair desk. Bring a stubborn lamp, a loose button, or another small fix.',
+'Work alongside a volunteer to find the fault. Not everything can be repaired on the spot.',
+'Bring one item that fits on a tabletop.',
+'When it is your turn, tell us what happened and what you have already tried.'
+]];
+let drafts, decisions, index=0, editing=false;
+const split=s=>{const t=s.replace(/\r\n?/g,'\n').replace(/^(?:[\t ]*\n)+|(?:\n[\t ]*)+$/g,'');return t.trim()?t.split(/\n(?:[\t ]*\n)+/):[]};
+function initialize(values){drafts=values;index=0;editing=false;decisions=values[0].map((o,i)=>{const a=values[1][i],b=values[2][i];if(a===o&&b===o)return {text:o,kind:'o',note:'Unchanged'};if(a===b)return {text:a,kind:'a',note:'Both edits agree'};if(a===o)return {text:b,kind:'b',note:'Only B changed'};if(b===o)return {text:a,kind:'a',note:'Only A changed'};return null});render()}
+function paint(root,a,b){
+  root.replaceChildren();
+  if(a===b){root.textContent=b;return}
+  const x=a.match(/\s+|[\p{L}\p{M}\p{N}_]+|[^\s]/gu)||[],y=b.match(/\s+|[\p{L}\p{M}\p{N}_]+|[^\s]/gu)||[];
+  const emit=(kind,text)=>{if(!text)return;if(!kind){root.append(document.createTextNode(text));return}const node=document.createElement(kind);node.textContent=text;root.append(node)};
+  const n=x.length,m=y.length;
+  if(n*m>160000 || n+m>1800){emit('del',a);emit(null,'\n');emit('ins',b);return}
+  const table=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)table[i][j]=x[i]===y[j]?1+table[i+1][j+1]:Math.max(table[i+1][j],table[i][j+1]);
+  let i=0,j=0,last='',buf='';
+  const push=(kind,text)=>{if(kind!==last){emit(last,buf);buf='';last=kind}buf+=text};
+  while(i<n||j<m){if(i<n&&j<m&&x[i]===y[j])push('',x[i++]),j++;else if(i<n&&(j===m||table[i+1][j]>=table[i][j+1]))push('del',x[i++]);else push('ins',y[j++])}
+  emit(last,buf);
+}
+const count=()=>decisions.filter(Boolean).length;
+function render(){
+  const decision=decisions[index], n=decisions.length, done=count();
+  $('progress').textContent=`${done} of ${n} resolved`;
+  $('position').textContent=`Paragraph ${index+1} / ${n}`;
+  $('message').textContent=decision?decision.note:'Two different rewrites. Pick one or blend them.';
+  const units=$('units');
+  if(units.children.length!==n){units.replaceChildren();for(let i=0;i<n;i++){const node=document.createElement('button');node.type='button';node.textContent=i+1;node.onclick=()=>go(i);units.append(node)}}
+  [...units.children].forEach((node,i)=>{node.setAttribute('aria-label',`Paragraph ${i+1}, ${decisions[i]?'resolved':'unresolved'}`);node.setAttribute('aria-pressed',String(i===index));node.disabled=editing});
+  $('prev').disabled=editing||index===0;$('next').disabled=editing||index===n-1;
+  const [o,a,b]=drafts.map(d=>d[index]);$('original').textContent=o;paint($('diff-a'),o,a);paint($('diff-b'),o,b);
+  for(const [id,kind] of [['keep','o'],['take-a','a'],['take-b','b'],['blend','m']]){$(id).setAttribute('aria-pressed',String(kind==='m'?editing||decision?.kind==='m':!editing&&decision?.kind===kind));$(id).disabled=editing}
+  $('manual').hidden=!editing;$('load').disabled=editing;$('demo').disabled=editing;
+  $('preview').replaceChildren(...decisions.map((entry,i)=>{const p=document.createElement('p');p.textContent=entry?.text??`[Paragraph ${i+1} still needs a decision]`;if(!entry)p.className='pending';return p}));
+  $('download').disabled=editing||done!==n;
+  $('export-note').textContent=editing?'Save or cancel your manual edit before exporting.':done===n?'All resolved. Export saves plain Markdown to this device.':'Resolve every disagreement to export.';
+}
+function go(i){if(editing||i<0||i>=decisions.length)return;index=i;render()}
+$('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1);
+function choose(text,kind,note){editing=false;decisions[index]={text,kind,note};render()}
+$('keep').onclick=()=>choose(drafts[0][index],'o','Original kept');$('take-a').onclick=()=>choose(drafts[1][index],'a','Edit A kept');$('take-b').onclick=()=>choose(drafts[2][index],'b','Edit B kept');
+$('blend').onclick=()=>{editing=true;$('custom').value=decisions[index]?.text??drafts[1][index];render();$('custom').focus()};
+$('save').onclick=()=>{const t=$('custom').value;const error=t.length>12000?'Use at most 12,000 characters in this paragraph.':!t.trim()?'Write something before saving this paragraph.':'';if(error){$('message').textContent=error;$('custom').focus();return}choose(t,'m','Manual blend saved');$('blend').focus()};
+$('cancel').onclick=()=>{editing=false;render();$('blend').focus()};
+$('load').onclick=()=>{const raw=['source-o','source-a','source-b'].map(id=>$(id).value);const oversized=raw.findIndex(text=>text.length>12000);if(oversized>=0){$('input-error').textContent=`${['Original','Draft A','Draft B'][oversized]} exceeds 12,000 characters. Shorten it and try again; no text was removed.`;return}const group=raw.map(split);const sizes=group.map(d=>d.length);const error=sizes.some(s=>!s)?'Paste text into all three draft boxes.':new Set(sizes).size!==1?`Paragraph counts differ: original ${sizes[0]}, A ${sizes[1]}, B ${sizes[2]}.`:sizes[0]>24?'Use at most 24 paragraphs per draft.':'';$('input-error').textContent=error;if(error)return;initialize(group);returnToDesk()};
+function returnToDesk(){$('input-panel').open=false;$('desk').setAttribute('tabindex','-1');$('desk').focus();$('desk').scrollIntoView({block:'start'})}
+$('demo').onclick=()=>{$('input-error').textContent='';initialize(demo);returnToDesk()};
+$('download').onclick=()=>{if(editing||count()!==decisions.length)return;const url=URL.createObjectURL(new Blob([decisions.map(d=>d.text).join('\n\n')+'\n'],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='third-draft.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)};
+initialize(demo);
+</script></body></html>
