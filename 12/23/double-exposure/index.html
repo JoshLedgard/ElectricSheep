@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Double Exposure — Photogram Studio</title>
+<style>
+:root {
+  --ink:#291e30; --paper:#f6f1e5; --rust:#bd3616; --mark:#eb4b22; --blue:#093f94;
+  --line:#b6aeaa; --quiet:#655e64;
+  --height:clamp(320px,calc(75svh - 214px),min(39vw,590px));
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  color:var(--ink); background:var(--paper); font-synthesis:none;
+}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body,h1,h2,p,figure {margin:0}
+body {min-height:100vh;background:radial-gradient(ellipse at 46% 35%,#fffbf0a6,transparent 72%)}
+#grain {position:fixed; inset:0; width:100%;height:100%;pointer-events:none;opacity:.066;z-index:4;mix-blend-mode:multiply}
+button {font:inherit;font-weight:600;color:inherit;cursor:pointer;min-width:44px;min-height:44px;padding:0;border:0;background:none;touch-action:manipulation}
+button:disabled {opacity:.45;cursor:default}
+button, .row {display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+:focus-visible {outline:3px solid #0b61b9;outline-offset:4px}
+button:active:enabled {transform:translateY(1px)}
+.wrap {width:min(91%,1376px);margin:auto}
+header,.intro,.toolbar,.caption,.section-head {display:flex;align-items:center;justify-content:space-between}
+header {height:60px;border-bottom:1.5px solid}
+.small {font-size:11px;line-height:1.3;letter-spacing:.15em;font-weight:700;text-transform:uppercase}
+.brand {gap:12px}
+.brand svg {width:39px;height:26px;fill:var(--mark)}
+header nav {gap:28px;font-size:14px}
+.intro {padding:clamp(18px,3.1vh,38px) 0 0;align-items:flex-start;gap:20px}
+h1 {font-size:clamp(60px,min(7.35vw,10.8vh),110px);font-weight:750;letter-spacing:-.078em;line-height:.97;margin-left:-.05em}
+h1::after {content:"";display:inline-block;width:.147em;height:.147em;border-radius:50%;background:var(--mark);margin-left:.064em}
+.dek {font-size:clamp(15px,1.25vw,19px);line-height:1.45;letter-spacing:-.012em;margin-top:13px}
+.commission {text-align:right;padding-top:.78vw;white-space:nowrap}
+.commission .small {color:var(--rust)}
+h2 {font-size:clamp(25px,2.45vw,36px);letter-spacing:-.053em;margin:5px 0 0;font-weight:700}
+#board {display:grid;grid-template-columns:28% 44% 28%;grid-template-areas:"front stage side" "front nudge side";grid-template-rows:var(--height) 68px;margin:clamp(13px,2.7vh,32px) 0 clamp(19px,3vh,35px)}
+.sheet {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--height) 68px;justify-self:center;width:min(94%,calc((var(--height) - 16px) * .75));min-width:0}
+#front {grid-area:front}
+#side {grid-area:side}
+.stock {width:100%;aspect-ratio:3/4;position:relative;align-self:center;background:#07378a;box-shadow:0 1px 3px #2d153b30,1px 7px 13px -5px #351b353d}
+#front .stock {transform:rotate(-1.15deg)}
+#side .stock {transform:rotate(1.1deg)}
+.stock canvas,.printed canvas {width:100%;height:auto;display:block}
+.stock::after,.stock::before {
+  position:absolute;content:"";background:linear-gradient(var(--mark),var(--mark)) center / 100% 1.5px no-repeat,linear-gradient(var(--mark),var(--mark)) center / 1.5px 100% no-repeat;
+  width:14px;height:14px
+}
+.stock::before {top:-6px;left:-6px}
+.stock::after {bottom:-6px;right:-6px}
+figcaption {align-self:center}
+.caption {font-weight:600;font-size:16px;gap:5px}
+.caption .small {letter-spacing:.105em}
+.caption b {color:var(--rust);margin-right:8px}
+.score {font-variant-numeric:tabular-nums;font-size:23px;font-weight:650;letter-spacing:-.05em}
+.track {height:3px;background:#d7d1c6;margin-top:7px;position:relative}
+.track span {display:block;height:100%;background:var(--blue)}
+.track::after {content:"";width:2px;height:9px;background:var(--mark);position:absolute;left:92%;top:-3px}
+#stage {grid-area:stage;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;min-width:0;isolation:isolate}
+.scene {position:relative;width:min(100%,var(--height));height:auto;aspect-ratio:1;max-height:100%}
+.scene canvas,#hit {position:absolute;inset:0;width:100%;height:100%;display:block}
+#hit {pointer-events:none;overflow:visible}
+#handle {pointer-events:fill;fill:transparent;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#handle.dragging {cursor:grabbing}
+#stage.fixed #handle {pointer-events:none}
+.shadow {position:absolute;width:65%;height:12%;bottom:5%;left:18%;background:radial-gradient(ellipse,#38202e45 1%,#67453721 40%,transparent 70%);transform:rotate(-4deg);z-index:-1}
+.orbit {position:absolute;left:9%;width:82%;height:18%;bottom:0;z-index:-1;stroke:var(--mark);fill:none;stroke-width:1.3}
+.fixed .orbit {visibility:hidden}
+#nudge {grid-area:nudge;display:flex;align-items:center;justify-content:center;align-self:center;gap:clamp(14px,2.8vw,45px);font-variant-numeric:tabular-nums}
+.stepper {display:flex;align-items:center;gap:5px}
+.readout {display:grid;text-align:center;gap:2px;width:64px}
+.readout .small {font-size:10px;color:var(--quiet)}
+.readout strong {font-size:20px;letter-spacing:-.04em}
+.round {border:1px solid #706670;border-radius:50%;width:46px;height:46px}
+.round svg {width:22px;height:22px}
+.toolbar {border-top:1.5px solid;padding:19px 0 27px;gap:18px}
+.prints {display:flex;align-items:center;gap:18px;flex:none}
+#strip {gap:7px}
+.pocket {width:64px;height:45px;border:1px dashed #948980;color:var(--quiet);font-size:12px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.printed {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3%;width:100%;min-width:0}
+#strip .printed {width:65px;box-shadow:1px 2px 4px #2b1a381a}
+#message {font-size:15px;text-align:right;line-height:1.4;margin-left:auto;max-width:38ch;text-wrap:pretty}
+#message::before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mark);margin:0 8px 2px 0}
+.actions {gap:12px;flex:none}
+.outline,.primary {min-height:52px;padding:0 24px;font-size:16px;border-radius:5px;letter-spacing:-.015em;gap:10px}
+.outline {border:1.25px solid var(--ink)}
+.primary {color:white;background:var(--rust);min-width:166px}
+.actions svg {width:21px;height:21px}
+@media (hover:hover) {
+  button:hover:enabled {color:var(--rust)}
+  .round:hover:enabled,.outline:hover:enabled {border-color:var(--rust);background:#e85c2410}
+  .primary:hover:enabled {background:#9a2a10;color:white}
+  .printed:hover {outline:2px solid var(--mark);outline-offset:3px}
+}
+dialog {border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:24px 30px 30px;width:min(92vw,510px);box-shadow:0 25px 90px #25102544}
+dialog::backdrop {background:#2718308a}
+dialog p,dialog li {font-size:16px;line-height:1.46;margin-top:15px}
+dialog ol {margin:0;padding-left:21px}
+dialog h2 {margin:0}
+dialog .printed {margin-top:18px}
+#collection {padding:35px 0 50px;border-top:1px solid var(--ink);margin-top:36px}
+#gallery {display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-bottom:46px}
+#gallery .printed {box-shadow:0 3px 10px #241c301c}
+#gallery h2 {font-size:23px;margin-top:15px}
+#gallery h2 span {color:var(--rust);vertical-align:middle;margin-right:12px}
+#collection .primary {display:flex;margin:auto}
+@media(max-height:760px) and (min-width:761px) {
+  :root {--height:clamp(290px,calc(100svh - 338px),405px)}
+  header {height:48px}
+  .intro {padding-top:15px}
+  h1 {font-size:min(7.4vw,70px)}
+  .dek {margin-top:9px}
+  #board {margin:12px 0}
+  .toolbar {padding:12px 0}
+}
+@media(min-width:761px) and (max-width:1050px) {
+  :root {--height:min(36vw, max(290px,100svh - 340px));}
+  .wrap {width:94%}
+  .stepper {gap:1px}
+  .round {width:44px;height:44px}
+  .readout {width:53px}
+  #nudge {gap:9px}
+  .toolbar {display:grid;grid-template-columns:auto 1fr;gap:10px}
+  .prints {grid-row:1 / 3}
+  #message {grid-column:2;max-width:none}
+  .actions {justify-self:end}
+}
+@media(max-width:760px) {
+  :root {--height:clamp(206px,28svh,306px)}
+  .wrap {width:91%}
+  header {height:48px}
+  .brand {gap:7px;font-size:9px;letter-spacing:.12em}
+  .brand svg {width:29px}
+  header nav {gap:14px;font-size:13px}
+  header button {gap:5px}
+  header button svg {width:16px;height:16px}
+  .wide {display:none}
+  .intro {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding-top:15px}
+  .titleblock {display:contents}
+  h1 {font-size:min(11.3vw,72px);grid-row:1}
+  .commission {display:flex;text-align:left;align-items:center;gap:12px;padding:0;grid-row:2}
+  .commission .small {font-size:10px}
+  .commission h2 {margin:0;font-size:18px;letter-spacing:-.035em}
+  .dek {grid-row:3;font-size:14px;margin:0;line-height:1.32;max-width:56ch}
+  #board {--sheet:min(37vw,16.7svh,182px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"stage stage" "front side" "nudge nudge";grid-template-rows:var(--height) auto auto;margin:0 0 9px;row-gap:10px}
+  .sheet {width:var(--sheet);grid-template-rows:auto auto;gap:10px}
+  .stock::before,.stock::after {width:10px;height:10px}
+  .stock::before {top:-5px;left:-5px}
+  .stock::after {bottom:-5px;right:-5px}
+  .caption .small {font-size:10px}
+  .caption b {margin-right:4px}
+  .score {font-size:18px}
+  .track {margin-top:4px}
+  #nudge {margin-top:5px;gap:clamp(9px,5vw,30px)}
+  .round {width:44px;height:44px}
+  .stepper {gap:1px}
+  .readout {width:55px}
+  .readout strong {font-size:18px}
+  .toolbar {display:grid;grid-template-columns:1fr;gap:11px;padding-top:10px;border:0}
+  #message {grid-row:1;text-align:center;font-size:14px;margin:0;max-width:none}
+  .actions {grid-row:2;display:grid;grid-template-columns:2fr 3fr}
+  #next {grid-column:1/-1}
+  .primary,.outline {min-width:44px;min-height:48px;padding:0 8px;font-size:15px;gap:7px}
+  .prints {border-top:1px solid var(--line);padding-top:14px;justify-content:space-between;margin-top:6px}
+  .pocket,#strip .printed {width:60px}
+  .prints .small {font-size:10px}
+  #gallery {grid-template-columns:1fr;gap:24px;margin-bottom:25px}
+  #gallery h2 {margin-top:8px}
+  #collection {margin-top:20px;padding:22px 0}
+  #collection .primary {width:100%}
+  dialog {padding:16px 20px 22px}
+}
+@media(max-width:760px) and (max-height:780px) {
+  :root {--height:clamp(176px,26svh,204px)}
+  #board {--sheet:min(37vw,max(110px,16.5svh));row-gap:8px;margin-bottom:2px}
+  .intro {padding-top:10px;gap:5px}
+}
+@media(max-width:365px){
+  header nav {gap:7px}
+  header nav svg {display:none}
+  .brand {letter-spacing:.06em}
+  #nudge {gap:6px}
+  .readout {width:46px}
+  .prints {gap:5px}
+  .pocket,#strip .printed {width:51px}
+}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true" id="grain"></canvas>
+<div class="wrap">
+<header>
+  <div class="brand small row">
+    <svg aria-hidden="true" viewBox="0 0 40 26"><path fill-rule="evenodd" d="M25 13a12.5 12.5 0 1 1-25 0 12.5 12.5 0 1 1 25 0M40 13a12.5 12.5 0 1 1-25 0 12.5 12.5 0 1 1 25 0"/></svg>
+    Photogram Studio
+  </div>
+  <nav class="row" aria-label="Studio tools">
+    <button id="reset" aria-label="Reset plate"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1.5 7"/></svg><span>Reset<span class="wide"> plate</span></span></button>
+    <button id="help" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9a2.6 2.6 0 1 1 4 2.2Q12 12 12 14m0 2.8v.15"/></svg>How to play</button>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <div class="titleblock">
+      <h1>Double Exposure</h1>
+      <p class="dek" id="directions">Drag the sculpture to match both dashed outlines. Reach <strong>92%</strong> on each sheet, then expose.</p>
+    </div>
+    <div class="commission">
+      <p class="small" id="number"></p>
+      <h2 id="name"></h2>
+    </div>
+  </div>
+  <section id="work" aria-label="Exposure table">
+    <div id="board">
+      <div id="stage" tabindex="0" role="group" aria-describedby="directions" aria-keyshortcuts="ArrowLeft ArrowRight">
+        <div class="scene">
+          <div class="shadow"></div>
+          <svg class="orbit" aria-hidden="true" viewBox="0 0 400 90">
+            <path d="M16 43A184 31 0 0 1 384 43" stroke-dasharray="3 5"/>
+            <path d="M16 43A184 31 0 0 0 384 43M26 37L15 43l6 11M374 37l11 6-6 11M200 69v11"/>
+          </svg>
+          <canvas id="object" width="640" height="640" aria-hidden="true"></canvas>
+          <svg id="hit" viewBox="0 0 640 640" aria-hidden="true"><path id="handle"/></svg>
+        </div>
+      </div>
+      <figure id="front" class="sheet">
+        <div class="stock"><canvas id="paper-a" width="600" height="800" aria-label="Front silhouette and target"></canvas></div>
+        <figcaption>
+          <div class="caption"><span class="small"><b>A</b> Front</span><span class="score" id="score-a"></span></div>
+          <div class="track" aria-hidden="true"><span id="bar-a"></span></div>
+        </figcaption>
+      </figure>
+      <figure id="side" class="sheet">
+        <div class="stock"><canvas id="paper-b" width="600" height="800" aria-label="Side silhouette and target"></canvas></div>
+        <figcaption>
+          <div class="caption"><span class="small"><b>B</b> Side</span><span class="score" id="score-b"></span></div>
+          <div class="track" aria-hidden="true"><span id="bar-b"></span></div>
+        </figcaption>
+      </figure>
+      <div id="nudge" aria-label="Adjust angles" role="group">
+        <div class="stepper">
+          <button class="round" aria-label="Turn left" data-step="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+          <div class="readout"><span class="small">Turn</span><strong id="yaw"></strong></div>
+          <button class="round" aria-label="Turn right" data-step="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+        <div class="stepper" id="pitch-controls">
+          <button class="round" aria-label="Tilt down" data-step="down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+          <div class="readout"><span class="small">Tilt</span><strong id="pitch"></strong></div>
+          <button class="round" aria-label="Tilt up" data-step="up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="prints"><span class="small">Print strip</span><div id="strip" class="row" role="group" aria-label="Collected prints"></div></div>
+      <p id="message" role="status" aria-atomic="true"></p>
+      <div class="actions">
+        <button id="hint" class="outline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 21h4m-5-4h6c0-3 3.3-3.5 3.3-8a6.3 6.3 0 0 0-12.6 0c0 4.5 3.3 5 3.3 8Z"/></svg><span>Hint</span></button>
+        <button id="expose" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5M4.2 4.2l3.5 3.5m8.6 8.6 3.5 3.5m0-15.6-3.5 3.5m-8.6 8.6-3.5 3.5"/></svg>Expose</button>
+        <button id="next" class="primary" hidden><span>Next plate</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section id="collection" aria-label="Completed print strip" hidden>
+    <div id="gallery"></div>
+    <button id="replay" class="primary">Play again</button>
+  </section>
+</main>
+</div>
+<dialog id="guide" aria-labelledby="help-title">
+  <div class="section-head"><h2 id="help-title">How to play</h2><button class="round" aria-label="Close instructions" data-close>✕</button></div>
+  <ol>
+    <li><strong>Rotate the sculpture.</strong> Drag left or right on the solid. From the second plate, drag up or down to tilt it too.</li>
+    <li><strong>Watch both sheets.</strong> White shows the shape now. Orange dashes mark the target. Each percentage measures shared area divided by all the area covered by either shape, including any spill.</li>
+    <li><strong>Expose at 92% or more on each.</strong> This fixes your two prints. Select a pair in the strip for a closer look.</li>
+  </ol>
+  <p>Tap the arrows or focus the sculpture and press the arrow keys for 5° stops. Hold Shift with an arrow key for 1°. Hint gives directions first, then the angles.</p>
+  <p>Reset restarts the current plate, including any print just exposed on it. Earlier plates stay fixed.</p>
+</dialog>
+<dialog id="viewer" aria-labelledby="view-title">
+  <div class="section-head"><h2 id="view-title"></h2><button class="round" aria-label="Close print" data-close>✕</button></div>
+  <div class="printed" id="large"></div>
+  <p id="record"></p>
+</dialog>
+<script>
+
+"use strict";
+const rad = Math.PI / 180;
+const clamp = (v, low, high) => Math.max(low, Math.min(v, high));
+const sub = (a,b) => a.map((v,i)=>v-b[i]);
+const cross = ([x,y,z],[u,v,w]) => [y*w-z*v,z*u-x*w,x*v-y*u,y*u-x*v];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function unit(v) { const m=Math.hypot(...v); return v.map(k=>k/m); }
+function rotate([x,y,z], yaw, pitch) {
+  const c=Math.cos(yaw*rad), s=Math.sin(yaw*rad);
+  const a=Math.cos(pitch*rad), b=Math.sin(pitch*rad);
+  const d=z*c-x*s;
+  return [x*c+z*s,y*a+d*b,d*a-y*b];
+}
+
+// A commission is a rigid assembly of faceted solids. Local contours are CCW.
+function sculpture(which) {
+  const mesh=[];
+  const red=[225,61,27], ink=[53,39,64], bone=[242,207,150], blue=[31,72,151];
+  function solid(loop, near, far, color, map=(x,y,z)=>[x,y,z], bore=null) {
+    const at=(p,z)=>map(p[0],p[1],z);
+    function wall(a,b) {mesh.push({color,points:[at(a,near),at(b,near),at(b,far),at(a,far)]});}
+    function caps(poly) {
+      mesh.push({color,points:poly.map(p=>at(p,far))},
+                {color,points:poly.map(p=>at(p,near)).reverse()});
+    }
+    if(!bore) caps(loop);
+    loop.forEach((p,i)=>{
+      const j=(i+1)%loop.length, q=loop[j];
+      wall(p,q);
+      if(bore) {
+        wall(bore[j],bore[i]);
+        caps([p,q,bore[j],bore[i]]);
+      }
+    });
+  }
+  function circle(x,y,r,n=72,start=0) {
+    return Array.from({length:n},(_,i)=>{
+      const a=(i/n*360+start)*rad;
+      return [x+r*Math.cos(a),y+r*Math.sin(a)];
+    });
+  }
+  function rect(x,y,w,h){return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];}
+  function pierced(loop,x,y,r,lo,hi,color,map) {
+    const outer=[], inner=[];
+    for(let i=0;i<loop.length;i++) {
+      const a=loop[i], b=loop[(i+1)%loop.length];
+      for(let k=0;k<32;k++) {
+        const u=a[0]+(b[0]-a[0])*k/32, v=a[1]+(b[1]-a[1])*k/32;
+        const t=r/Math.hypot(u-x,v-y);
+        outer.push([u,v]); inner.push([x+(u-x)*t,y+(v-y)*t]);
+      }
+    }
+    solid(outer,lo,hi,color,map,inner);
+  }
+  const side=(x,y,z)=>[z,y,-x];
+  const up=(x,y,z)=>[x,z,-y];
+  if(which===0) {
+    pierced([[-.38,-1.12],[.60,-1.12],[.10,1.60],[-1.08,1.14]],-.43,.81,.327,-.20,.20,red);
+    solid(rect(.01,-.63,.48,.48),-1.35,1.33,ink);
+    solid(circle(.25,-.39,.62),.64,1.06,bone);
+  }
+  if(which===1) {
+    solid(circle(-.38,.42,.96,96),-.28,.14,ink,undefined,circle(-.38,.42,.56,96));
+    solid([[-1.21,-.85],[1.19,-.85],[1.19,.96]],.18,.58,red,side);
+    solid(rect(-.72,-1.22,1.44,.42),-.58,.62,bone);
+    solid(rect(.06,.08,.31,.31),-1.55,1.06,blue,side);
+  }
+  if(which===2) {
+    solid([[-1.45,-.39],[.87,-.39],[1.34,.28],[-1.45,.28]],-.21,.22,bone);
+    solid(circle(.46,.16,.76),.14,.55,blue,side,circle(.46,.16,.39));
+    solid([[-.98,-1.32],[-.31,-1.32],[-.31,1.23],[-.98,.72]],-.36,.32,red);
+    solid(circle(-.65,.02,.49),-1.16,-.85,ink,up);
+    solid(rect(-.46,-.29,1.94,.29),-.87,-.58,ink,side);
+  }
+  return mesh;
+}
+const plates=[
+  {name:"Cantilever", start:[50,0], goal:[10,0], mesh:sculpture(0)},
+  {name:"High Tide", start:[-30,-20], goal:[5,15], mesh:sculpture(1)},
+  {name:"Semaphore", start:[-35,30], goal:[-65,-15], mesh:sculpture(2)}
+];
+function transform(mesh, yaw, pitch) {
+  return mesh.map(({color,points})=>({color,points:points.map(v=>rotate(v,yaw,pitch))}));
+}
+function normal(p) {return cross(sub(p[1],p[0]),sub(p[2],p[0]));}
+function camera(mesh) {return transform(mesh,-22,-14);}
+
+// Scan-convert the visible convex faces at pixel centers. For a print,
+// depth is irrelevant. Union of all covered spans gives a binary silhouette.
+function raster(mesh,w,h,scale,depth=null,rgb=null) {
+  const bits=new Uint8Array(w*h);
+  const left=new Float32Array(h), right=new Float32Array(h);
+  for(const face of mesh) {
+    const n=normal(face.points);
+    if(n[2]<=1e-9) continue;
+    const p=face.points.map(([x,y,z])=>[w/2+x*scale,h/2-y*scale,z*scale]);
+    const start=Math.max(0,Math.ceil(Math.min(...p.map(v=>v[1]))-.5));
+    const end=Math.min(h,Math.ceil(Math.max(...p.map(v=>v[1]))-.5));
+    if(end<=start) continue;
+    left.fill(w,start,end); right.fill(0,start,end);
+    for(let i=0;i<p.length;i++) {
+      let a=p[i], b=p[(i+1)%p.length];
+      if(a[1]>b[1]) [a,b]=[b,a];
+      const k=(b[0]-a[0])/(b[1]-a[1]);
+      const hi=Math.min(end,Math.ceil(b[1]-.5));
+      for(let y=Math.max(start,Math.ceil(a[1]-.5));y<hi;y++) {
+        const x=a[0]+(y+.5-a[1])*k;
+        left[y]=Math.min(left[y],x); right[y]=Math.max(right[y],x);
+      }
+    }
+    const dx=-n[0]/n[2], dy=n[1]/n[2];
+    const [X,Y,Z]=p[0];
+    const N=unit(n);
+    const key=dot(N,[-.54,.75,.38]);
+    const light=.66+.51*Math.max(0,key)+.11*N[1]+.055*N[2];
+    const tone=face.color.map((c,i)=>c*light+(i===2?12:2)*(1-light));
+    for(let y=start;y<end;y++) {
+      const a=Math.max(0,Math.ceil(left[y]-.5)), b=Math.min(w,Math.ceil(right[y]-.5));
+      const finish=y*w+b;
+      if(!depth) {bits.fill(1,y*w+a,finish); continue;}
+      let z=Z+dx*(a+.5-X)+dy*(y+.5-Y);
+      for(let i=y*w+a;i<finish;i++,z+=dx) {
+        if(z<=depth[i]) continue;
+        depth[i]=z; bits[i]=1;
+        rgb[i*4]=tone[0]; rgb[i*4+1]=tone[1]; rgb[i*4+2]=tone[2]; rgb[i*4+3]=255;
+      }
+    }
+  }
+  return bits;
+}
+function stagePixels(view,w,h,scale,rgb) {
+  const depth=new Float32Array(w*h).fill(-1e6);
+  const filled=raster(view,w,h,scale,depth,rgb);
+  const offsets=[];
+  for(let i=0;i<16;i++) {
+    const r=(.018+.18*((i%4)/3)**2)*scale;
+    offsets.push([Math.round(Math.sin(i*2.4)*r)+w*Math.round(Math.cos(i*2.4)*r),r]);
+  }
+  for(let i=0;i<filled.length;i++) {
+    if(!filled[i]) continue;
+    let ao=0;
+    for(let j=0;j<offsets.length;j++) {
+      const diff=depth[i+offsets[j][0]]-depth[i], r=offsets[j][1];
+      if(diff>r*.8 && diff<scale*.85) ao+=Math.min(1,(diff/r-.8)*.7);
+    }
+    let hash=Math.imul(i^7319,0x45d9f3b);
+    hash=Math.imul(hash^(hash>>>16),0x45d9f3b);
+    const noise=((hash>>>24)/255-.5)*14;
+    for(let j=i*4;j<i*4+3;j++) rgb[j]=rgb[j]*(1-.041*ao)+noise;
+  }
+  return filled;
+}
+const W=300,H=400, S=79;
+function prints(mesh) {
+  return [raster(mesh,W,H,S),raster(transform(mesh,-90,0),W,H,S)];
+}
+function match(a,b) {
+  let common=0, total=0;
+  for(let i=0;i<a.length;i++) {common+=a[i]&b[i]; total+=a[i]|b[i];}
+  return common/total;
+}
+
+
+// Trace the pixel edges of each component, including holes. Simplification
+// softens the staircase for ink strokes only. Scoring uses the unmodified mask.
+function contour(mask,w,h,tolerance=.72) {
+  const stride=w+1, edges=new Map();
+  function add(a,b) {
+    if(!edges.has(a)) edges.set(a,[]);
+    edges.get(a).push(b);
+  }
+  for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++) {
+    if(!mask[i]) continue;
+    const a=y*stride+x,b=a+1,d=a+stride,c=d+1;
+    if(!mask[i-w]) add(a,b);
+    if(x===w-1 || !mask[i+1]) add(b,c);
+    if(!mask[i+w]) add(c,d);
+    if(x===0 || !mask[i-1]) add(d,a);
+  }
+  let path="";
+  for(const start of edges.keys()) {
+    const points=[];
+    let v=start;
+    do {
+      points.push([v%stride,Math.floor(v/stride)]);
+      const choices=edges.get(v), next=choices.pop();
+      if(!choices.length) edges.delete(v);
+      v=next;
+    } while(v!==start);
+    points.push(points[0]);
+    function append(a,b) {
+      const [x,y]=points[a], dx=points[b][0]-x, dy=points[b][1]-y;
+      let max=tolerance*tolerance, k=0;
+      for(let i=a+1;i<b;i++) {
+        const u=points[i][0]-x, t=points[i][1]-y;
+        const p=clamp((u*dx+t*dy)/(dx*dx+dy*dy||1),0,1);
+        const d=(u-p*dx)**2+(t-p*dy)**2;
+        if(d>max) {k=i;max=d;}
+      }
+      if(k) {append(a,k); append(k,b);}
+      else path+="L"+points[b].join(" ");
+    }
+    path+="M"+points[0].join(" ");
+    append(0,points.length-1);
+    path+="Z";
+  }
+  return path;
+}
+const $=id=>document.getElementById(id);
+function randomStream(seed) {
+  return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+}
+function blank(w,h) {
+  const c=document.createElement("canvas");
+  c.width=w; c.height=h;
+  return c;
+}
+function tableGrain() {
+  const c=$("grain"), rng=randomStream(153);
+  c.width=Math.ceil(innerWidth);c.height=Math.ceil(innerHeight);
+  const g=c.getContext("2d"), sheet=g.createImageData(c.width,c.height);
+  for(let i=0;i<sheet.data.length;i+=4) {
+    const v=rng()*255;
+    sheet.data[i]=v;sheet.data[i+1]=v;sheet.data[i+2]=v;sheet.data[i+3]=255;
+  }
+  g.putImageData(sheet,0,0);
+}
+// Layer grain at different spatial frequencies to give each paper its own wash.
+function stock(seed) {
+  const rng=randomStream(seed), c=blank(W*2,H*2), g=c.getContext("2d");
+  g.fillStyle="#073c96";g.fillRect(0,0,c.width,c.height);
+  for(const [size,amount] of [[5,.19],[12,.13],[32,.08],[85,.06],[226,.04],[600,.13]]) {
+    const layer=blank(size,Math.ceil(size*4/3)), t=layer.getContext("2d");
+    const data=t.createImageData(layer.width,layer.height);
+    for(let i=0;i<data.data.length;i+=4) {
+      const v=rng();
+      data.data[i]=v*12;data.data[i+1]=v*128;data.data[i+2]=48+v*205;data.data[i+3]=255;
+    }
+    t.putImageData(data,0,0);g.globalAlpha=amount;g.drawImage(layer,0,0,c.width,c.height);
+  }
+  g.globalAlpha=1;
+  const vignette=g.createRadialGradient(274,371,90,300,400,520);
+  vignette.addColorStop(0,"#006af326");vignette.addColorStop(1,"#00104d66");
+  g.fillStyle=vignette;g.fillRect(0,0,c.width,c.height);
+  for(let j=0;j<1700;j++) {
+    g.fillStyle=rng()<.5?"#f6fcff4a":"#05092f50";
+    g.fillRect(rng()*c.width,rng()*c.height,rng()*2+.2,rng()*2+.2);
+  }
+  return c;
+}
+const papers=[stock(7),stock(152)];
+function paintPrint(canvas,j,shape,target=null) {
+  const g=canvas.getContext("2d");
+  g.save();
+  g.drawImage(papers[j],0,0);
+  g.scale(2,2);
+  g.lineJoin="round";
+  g.strokeStyle="#f7ffffb0";g.lineWidth=1;
+  g.beginPath();
+  for(const x of [16,W-16]) for(const y of [16,H-16]) {
+    g.moveTo(x-5,y);g.lineTo(x+5,y);g.moveTo(x,y-5);g.lineTo(x,y+5);
+  }
+  g.stroke();
+  if(target) {
+    g.fillStyle="#58aaff5c";g.fill(target,"evenodd");
+  }
+  g.save();g.translate(-2,1.7);
+  g.strokeStyle="#77c4ffce";g.lineWidth=2.3;g.stroke(shape);
+  g.restore();
+  g.fillStyle="#fffaea";g.fill(shape,"evenodd");
+  g.globalCompositeOperation="multiply";g.globalAlpha=.045;
+  g.drawImage(papers[j],0,0,W,H);g.globalAlpha=1;
+  g.globalCompositeOperation="source-over";
+  if(target) {
+    g.setLineDash([7,4]);
+    g.lineWidth=4.6;g.strokeStyle="#231635c2";g.stroke(target);
+    g.lineWidth=2.7;g.strokeStyle="#ff8958";g.stroke(target);
+  }
+  g.restore();
+}
+const stage=$("stage"),handle=$("handle"),ctx=$("object").getContext("2d");
+function drawSolid(mesh) {
+  const size=640, scale=size/[3.42,3.55,3.65][index], view=camera(mesh);
+  const frame=ctx.createImageData(size,size);
+  const silhouette=stagePixels(view,size,size,scale,frame.data);
+  ctx.putImageData(frame,0,0);
+  handle.setAttribute("d",contour(silhouette,size,size,1.1));
+}
+
+
+const threshold=92;
+const names=["A · Front","B · Side"];
+const steps={left:[0,-1],right:[0,1],up:[1,1],down:[1,-1]};
+const buttons=[...document.querySelectorAll("[data-step]")];
+const album=[];
+let index,pose,targets,outlines,shapes,scores,level,fixed,drag,frame=0;
+const serial=i=>String(i+1).padStart(2,"0");
+const angle=n=>(Math.round(n)>0?"+":"")+Math.round(n)+"°";
+const aligned=()=>scores.every(v=>v>=threshold);
+function advise(missed=false) {
+  const j=scores[0]<scores[1]?0:1;
+  const need=names[j];
+  let text;
+  if(fixed) text=index===2?"All three pairs are fixed.":"Pair "+serial(index)+" fixed in the strip.";
+  else if(aligned()) text="Both sheets match. Expose this pair.";
+  else if(level===2) {
+    const [a,b]=plates[index].goal;
+    text="Turn "+angle(a)+(index?" · Tilt "+angle(b):"");
+  } else if(level===1) {
+    const [a,b]=plates[index].goal.map((v,i)=>v-Math.round(pose[i]));
+    const hints=[];
+    if(a) hints.push(a>0?"Turn right (+)":"Turn left (−)");
+    if(b) hints.push(b>0?"Tilt up (+)":"Tilt down (−)");
+    text=hints.join(" · ") || "Try a smaller step.";
+  } else text="Focus on "+need;
+  if(missed) text=need+" needs "+(threshold-scores[j])+" more points."+(level?" "+text:"");
+  if($("message").textContent!==text) $("message").textContent=text;
+  $("hint").querySelector("span").textContent=["Hint","Angles","Hide hint"][level];
+  $("hint").disabled=aligned();
+}
+function refresh() {
+  frame=0;
+  const world=transform(plates[index].mesh,...pose);
+  drawSolid(world);
+  const masks=prints(world);
+  scores=masks.map((m,i)=>Math.floor(100*match(m,targets[i])));
+  shapes=masks.map(m=>new Path2D(contour(m,W,H)));
+  ["a","b"].forEach((id,i)=>{
+    paintPrint($("paper-"+id),i,shapes[i],fixed?null:outlines[i]);
+    $("score-"+id).textContent=scores[i]+"%";
+    $("bar-"+id).style.width=scores[i]+"%";
+  });
+  $("yaw").textContent=angle(pose[0]);$("pitch").textContent=angle(pose[1]);
+  stage.setAttribute("aria-label",plates[index].name+". Turn "+angle(pose[0])+
+    (index?", tilt "+angle(pose[1]):"")+". Front "+scores[0]+"%, side "+scores[1]+"%."+
+    (fixed?" Exposed.":" Drag or use the arrow keys."));
+  advise();
+}
+function pairImages(record) {
+  return record.paths.map((path,i)=>{
+    const canvas=blank(W*2,H*2);
+    paintPrint(canvas,i,path);
+    canvas.setAttribute("aria-label",names[i]+" print");
+    return canvas;
+  });
+}
+function viewPair(i) {
+  const r=album[i];
+  $("view-title").textContent=serial(i)+" / "+plates[i].name;
+  $("large").replaceChildren(...pairImages(r));
+  $("record").textContent="Turn "+angle(r.pose[0])+(i?" · Tilt "+angle(r.pose[1]):"")+
+    "  /  Front "+r.scores[0]+"% · Side "+r.scores[1]+"%";
+  $("viewer").showModal();
+}
+function pairButton(i) {
+  const button=document.createElement("button");
+  button.className="printed";
+  button.dataset.print=serial(i);
+  button.setAttribute("aria-label","View print "+serial(i)+", "+plates[i].name);
+  button.setAttribute("aria-haspopup","dialog");
+  button.append(...pairImages(album[i]));
+  button.onclick=()=>viewPair(i);
+  return button;
+}
+function strip() {
+  $("strip").replaceChildren(...plates.map((p,i)=>{
+    if(album[i]) return pairButton(i);
+    const empty=document.createElement("span");
+    empty.className="pocket";empty.textContent=serial(i);
+    return empty;
+  }));
+}
+function setFixed(value) {
+  fixed=value;
+  stage.classList.toggle("fixed",value);
+  for(const b of buttons) b.disabled=value;
+  $("hint").hidden=value;
+  $("expose").hidden=value;
+  $("next").hidden=!value;
+  $("next").querySelector("span").textContent=index===2?"View series":"Next plate";
+}
+function begin(i,focus=true) {
+  stopDrag();
+  index=i;
+  album.length=i;
+  pose=plates[i].start.slice();
+  level=0;
+  setFixed(false);
+  targets=prints(transform(plates[i].mesh,...plates[i].goal));
+  outlines=targets.map(m=>new Path2D(contour(m,W,H)));
+  $("work").hidden=false;$("reset").hidden=false;$("collection").hidden=true;
+  $("gallery").replaceChildren();
+  $("work").dataset.plate=serial(i);
+  $("pitch-controls").hidden=i===0;
+  stage.setAttribute("aria-keyshortcuts",i?"ArrowLeft ArrowRight ArrowUp ArrowDown":"ArrowLeft ArrowRight");
+  $("number").textContent="Commission "+serial(i)+" / 03";
+  $("name").removeAttribute("tabindex");
+  $("name").textContent=plates[i].name;
+  $("directions").innerHTML="Drag the sculpture to match both dashed outlines. Reach <strong>92%</strong> on each sheet, then expose.";
+  strip();refresh();
+  if(focus) stage.focus();
+}
+function finish() {
+  $("work").hidden=true;$("reset").hidden=true;
+  $("collection").hidden=false;
+  $("number").textContent="03 / 03";
+  $("name").textContent="Series complete";
+  $("directions").textContent="Three exposures, six prints. Select a pair to see it up close.";
+  $("gallery").replaceChildren(...plates.map((p,i)=>{
+    const fig=document.createElement("figure"), title=document.createElement("h2");
+    const num=document.createElement("span");
+    num.className="small";num.textContent=serial(i);
+    title.append(num,p.name);fig.append(pairButton(i),title);
+    return fig;
+  }));
+  $("name").tabIndex=-1;
+  $("name").focus();
+}
+function limit(a,v) {return a===0?clamp(v,-90,90):index?clamp(v,-60,60):0;}
+function move(key,fine=false) {
+  if(fixed || drag) return;
+  const [a,d]=steps[key];
+  if(a===1 && !index) return;
+  // Always advance to the next stop in the chosen direction, even after a drag.
+  const size=fine?1:5;
+  pose[a]=limit(a,d*(Math.floor(d*pose[a]/size)+1)*size);
+  refresh();
+}
+for(const b of buttons) b.onclick=()=>move(b.dataset.step);
+$("work").addEventListener("keydown",e=>{
+  if(e.target!==stage && !buttons.includes(e.target)) return;
+  if(e.altKey||e.ctrlKey||e.metaKey||fixed||!e.key.startsWith("Arrow")) return;
+  const key=e.key.slice(5).toLowerCase();
+  if(!steps[key] || (!index && steps[key][0])) return;
+  e.preventDefault();
+  move(key,e.shiftKey);
+});
+handle.addEventListener("pointerdown",e=>{
+  if(drag || fixed || !e.isPrimary || e.button!==0) return;
+  e.preventDefault();
+  handle.setPointerCapture(e.pointerId);
+  stage.focus({preventScroll:true});
+  handle.classList.add("dragging");
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,gain:154/$("object").getBoundingClientRect().width};
+});
+function track(e) {
+  if(!drag || e.pointerId!==drag.id) return;
+  pose[0]=limit(0,pose[0]+(e.clientX-drag.x)*drag.gain);
+  pose[1]=limit(1,pose[1]+(drag.y-e.clientY)*drag.gain);
+  drag.x=e.clientX;drag.y=e.clientY;
+  if(!frame) frame=requestAnimationFrame(refresh);
+}
+function stopDrag(e) {
+  if(!drag || (e && e.pointerId!==drag.id)) return;
+  if(e && e.type==="pointerup") track(e);
+  const id=drag.id;
+  drag=null;
+  handle.classList.remove("dragging");
+  if(handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
+  if(frame) cancelAnimationFrame(frame);
+  pose=pose.map(Math.round);
+  refresh();
+}
+handle.addEventListener("pointermove",track);
+for(const type of ["pointerup","pointercancel","lostpointercapture"]) handle.addEventListener(type,stopDrag);
+window.addEventListener("blur",()=>stopDrag());
+$("hint").onclick=()=>{level=(level+1)%3;advise();};
+$("reset").onclick=()=>begin(index);
+$("expose").onclick=()=>{
+  if(fixed || drag) return;
+  if(!aligned()) {advise(true);return;}
+  album[index]={paths:shapes.slice(),scores:scores.slice(),pose:pose.slice()};
+  setFixed(true);
+  refresh();strip();
+  $("next").focus({preventScroll:true});
+};
+$("next").onclick=()=>index<2?begin(index+1):finish();
+$("replay").onclick=()=>begin(0);
+$("help").onclick=()=>$("guide").showModal();
+for(const b of document.querySelectorAll("[data-close]")) b.onclick=()=>b.closest("dialog").close();
+tableGrain();
+begin(0,false);
+</script>
+</body>
+</html>
