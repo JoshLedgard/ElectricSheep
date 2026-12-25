@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Cam Bench — Design a radial cam</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#27261f;--key:#f3eee1;--phosphor:#cdf7ce;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{margin:0;color:var(--ink);font:16px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;background:linear-gradient(116deg,#e3e9e8,#d5dedd 58%,#c6d1d2);min-height:100vh}
+body:before,.case:before{content:"";position:absolute;inset:0;pointer-events:none;background:#888;filter:url(#noise);opacity:.16;border-radius:inherit}
+body:before{position:fixed;opacity:.055}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
+button{border:0;cursor:pointer;background:none;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 12px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.47;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,#trace:focus-visible{outline:3px solid #075151;outline-offset:4px}
+svg{display:block}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{width:min(92%,1180px);margin:0 auto;padding:clamp(24px,5vh,70px) 0 24px}
+.case{position:relative;isolation:isolate;border-radius:34px;padding:clamp(26px,2.8vw,39px) clamp(32px,4.3vw,60px) clamp(31px,3vw,44px);
+ background:linear-gradient(115deg,#f6b286 0%,#f3a378 48%,#e38c60 100%);
+ box-shadow:inset 1px 2px 2px #ffe0bf,inset -1px -2px 2px #ae593a,0 2px #cc734c,0 6px #bc6844,0 8px 1px #8b503a,0 11px 8px -3px #3c312a83,3px 22px 22px -10px #39413e52,14px 34px 55px -22px #32404363}
+.case:before{z-index:-1;mix-blend-mode:soft-light;opacity:.26}
+.screw{position:absolute;width:13px;height:13px;border-radius:50%;background:linear-gradient(145deg,#746c5f,#e3dcc9 40%,#aaa293 70%,#c7bcab);box-shadow:0 1px 1px #ffe3bd,-.5px -1px 1px #6c4430,inset 0 0 1px #292818;top:19px;left:20px}
+.screw:before{content:"";position:absolute;inset:42% 12%;background:#555044;box-shadow:0 1px .5px #eee8d7;transform:rotate(var(--a,-42deg))}
+.screw:nth-child(even){left:auto;right:20px;--a:32deg}
+.screw:nth-child(n+3){top:auto;bottom:19px;--a:15deg}
+.screw:nth-child(4){--a:-52deg}
+header,.brand,.row,.cluster,.transport,.readouts,.point-tools,.tool,.foot{display:flex;align-items:center}
+header,.row,.point-tools,.foot{justify-content:space-between}
+header{margin-bottom:clamp(20px,2vw,32px);gap:12px}
+h1{margin:0;font-size:clamp(26px,2.85vw,40px);letter-spacing:-.055em;font-weight:800;line-height:1;white-space:nowrap}
+.logo{width:1.18em;height:.89em;display:inline-block;vertical-align:-.015em;margin-right:.27em;fill:currentColor}
+.tagline{font-size:clamp(15px,1.35vw,18px);margin:0 0 0 24px;padding:4px 0 4px 24px;border-left:1px solid #6c3c2873;font-weight:500;letter-spacing:-.02em}
+.key,.presets button{background:linear-gradient(#f9f6ec,#ece7da);box-shadow:inset 0 1px 1px white,0 2px #c6bdab,0 4px #948674,0 5px 3px #522e2080,0 0 0 1px #674e3b75;border-radius:8px}
+.key:hover,.presets button:hover{filter:brightness(1.045)}
+.key:active,.presets button:active{transform:translateY(2px);box-shadow:0 1px 1px #4d382a}
+#export{padding:0 19px;font-size:15px;gap:11px;margin-bottom:3px}
+.workspace{display:grid;grid-template-columns:43% 53%;justify-content:space-between;align-items:center}
+.machine{position:relative;margin:0 -1.6%;pointer-events:none}
+.machine:before{content:"";position:absolute;inset:1.6%;border-radius:50%;box-shadow:0 -2px 2px #965339,0 3px 2px #ffd2a8,0 6px 7px #833e283d}
+.machine svg{width:100%;position:relative}
+.editor{min-width:0}
+h2,.label{font-size:13px;letter-spacing:.11em;text-transform:uppercase;font-weight:750;margin:0}
+.row{margin:-7px 0 7px}
+.cluster{gap:9px;margin-right:-8px}
+.cluster button{font-size:14px;padding:0 8px;gap:6px}
+.cluster .icon{width:16px;height:16px}
+.cluster button:hover:enabled{background:#fff2;border-radius:6px}
+.presets{display:flex;gap:4px;background:#674b3d;border-radius:10px;box-shadow:inset 0 1px 3px #543521,0 1px 1px #ffd4ad;padding:3px 3px 6px}
+.presets button{border-radius:3px;flex:1;gap:9px;padding:0 5px;font-size:14px;box-shadow:inset 0 1px 1px #fff,0 3px #b5a995,0 4px 1px #30251c}
+.presets button:first-child{border-radius:7px 3px 3px 7px}
+.presets button:last-child{border-radius:3px 7px 7px 3px}
+.presets button[aria-pressed=true],#play{color:#fffaf0;background:linear-gradient(#414440,#292c29);box-shadow:inset 0 1px 1px #676962,0 3px #171916,0 4px 1px #312821}
+.presets .icon{width:29px;height:21px;stroke-width:2}
+.screen{position:relative;border-radius:17px;background:linear-gradient(155deg,#524e41,#262922 40%,#535349);padding:7px;box-shadow:0 -1px 2px #613923,0 2px 2px #ffd4b3,inset 0 0 0 1px #37342b}
+.plot{margin:20px 0;height:clamp(246px,21.1vw,285px)}
+#trace,.readouts{background:radial-gradient(ellipse at 45% 30%,#253c33,#182923 92%);border-radius:11px;box-shadow:inset 0 3px 9px #060f0dcc,0 1px 1px #ffffff4d}
+#trace{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#trace:focus-visible{outline-color:#fff6dc}
+.tool{gap:clamp(8px,1vw,17px)}
+.tool button{width:46px;padding:0}
+.tool .icon{width:20px;height:20px;stroke-width:2.2}
+.setting{display:flex;min-width:99px;gap:9px;align-items:baseline;justify-content:center}
+.setting .label{font-size:11px}
+output{font:600 18px/1.1 var(--mono);letter-spacing:-.05em}
+.transport{border-top:1px solid #a65c3c99;box-shadow:inset 0 1px #ffd6b082;margin-top:clamp(26px,2.5vw,40px);padding-top:clamp(22px,2.2vw,33px);gap:clamp(24px,3vw,43px)}
+#play{font-size:17px;min-width:134px;min-height:55px;letter-spacing:.01em;box-shadow:inset 0 1px 1px #767670,0 2px #20221f,0 5px #121511,0 7px 5px #562d2299,0 0 0 1px #43362a}
+#play:active{transform:translateY(3px);box-shadow:0 2px #131410}
+#play .icon{fill:var(--key);stroke:none;width:20px;height:20px}
+.scrubber{flex:1;position:relative;height:70px}
+.rail{position:absolute;left:15px;right:15px;top:0;height:100%;pointer-events:none}
+#scrub{appearance:none;-webkit-appearance:none;position:absolute;width:100%;height:46px;top:0;margin:0;cursor:pointer;background:transparent}
+#scrub::-webkit-slider-runnable-track{height:9px;background:#483b30;border-radius:10px;box-shadow:inset 0 3px 4px #211711,0 1px 1px #ffd0a6}
+#scrub::-moz-range-track{height:9px;background:#483b30;border-radius:10px;box-shadow:inset 0 3px 4px #211711,0 1px 1px #ffd0a6}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:37px;margin-top:-14px;border-radius:5px;border:1px solid #786d5e;background:linear-gradient(90deg,transparent 44%,#342f27 45% 55%,transparent 56%),linear-gradient(#e6e2d8,#fffff6 12%,#aaa99e 48%,#eeeadf 83%,#89877e);box-shadow:inset 0 0 0 2px #fff4,0 2px #5b5246,0 4px 5px #37271c88}
+#scrub::-moz-range-thumb{width:28px;height:35px;border-radius:5px;border:1px solid #786d5e;background:linear-gradient(90deg,transparent 44%,#342f27 45% 55%,transparent 56%),linear-gradient(#e6e2d8,#fffff6 12%,#aaa99e 48%,#eeeadf 83%,#89877e);box-shadow:0 2px #5b5246,0 4px 5px #37271c88}
+.ticks{position:absolute;inset:40px 0 auto;height:8px;display:flex;justify-content:space-between;align-items:flex-start}
+.ticks i{width:1px;height:4px;background:#4a3225a3}
+.ticks i:nth-child(3n+1){height:6px}
+.ticks i:nth-child(9n+1){height:9px;background:#433126}
+.numbers{position:absolute;top:54px;width:100%;font:600 12px/1 var(--mono)}
+.numbers span{position:absolute;transform:translateX(-50%)}
+.meter{border-radius:14px;padding:5px}
+.readouts{color:var(--phosphor);padding:10px 0;border-radius:10px}
+.readouts>div{width:139px;padding:0 18px}
+.readouts>div+div{border-left:1px solid #9ebe9a59}
+.readouts .label{font-size:10px;color:#b3ceb7;letter-spacing:.16em;display:block;margin-bottom:4px}
+.readouts span.value{font:500 25px/1 var(--mono);letter-spacing:-.055em;text-shadow:0 0 6px #bdffb640}
+.unit{font:15px var(--mono);margin-left:4px}
+.foot,details{font-size:14px;color:#394947}
+.foot{margin:28px 6px 0;gap:16px}
+.foot p{margin:0}
+summary{display:flex;align-items:center;cursor:pointer;gap:8px;font-weight:650;min-height:44px;list-style:none;white-space:nowrap}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";font-size:19px}
+details[open] summary:before{content:"−"}
+.notes{max-width:76ch;line-height:1.55}
+@media(min-width:1025px) and (max-height:820px){
+ main{width:min(92%,1100px);padding:22px 0 8px}
+ .case{padding:26px 50px 31px}header{margin-bottom:17px}
+ .plot{height:240px;margin:16px 0}
+ .transport{margin-top:21px;padding-top:20px}.foot{margin-top:19px}
+}
+@media(max-width:1100px){
+ main{width:95%}.case{padding-left:3.5vw;padding-right:3.5vw}
+ .workspace{grid-template-columns:43% 54%}.tool{gap:8px}.setting{flex-direction:column;gap:2px;align-items:center;min-width:60px}
+ .plot{margin:16px 0;height:235px}.presets button{gap:5px;font-size:13px}
+ .readouts>div{width:122px;padding:0 12px}.tagline{margin-left:16px;padding-left:16px}
+ .screw{left:12px;top:12px;width:11px;height:11px}.screw:nth-child(even){right:12px}.screw:nth-child(n+3){bottom:12px}
+}
+@media(max-width:850px){
+ .brand{display:block}.tagline{font-size:15px;padding:0;border:0;margin:6px 0 0}.case{padding:28px 24px 30px}
+ .workspace{grid-template-columns:41% 56%}.plot{height:213px}
+ .presets .icon{width:22px}.setting{min-width:53px}.setting output{font-size:16px}.tool{gap:4px}
+ .tool button{width:44px}.cluster{gap:0}.transport{gap:15px}#play{min-width:104px}
+ .readouts>div{width:102px}.readouts span.value{font-size:21px}.unit{font-size:13px}
+}
+@media(max-width:740px){
+ main{width:min(96%,540px);padding:14px 0 20px}
+ .case{border-radius:24px;padding:29px clamp(13px,4.4vw,23px) 30px}
+ .workspace{display:flex;flex-direction:column-reverse;gap:21px}
+ .editor{width:100%}.machine{width:min(98%,400px);margin:0}
+ header{position:relative;margin:0 0 17px;display:block}
+ h1{font-size:clamp(20px,6.2vw,30px);line-height:44px}
+ #export{position:absolute;top:0;right:0;font-size:13px;padding:0 10px;gap:5px}
+ .tagline{margin-top:8px;font-size:16px}
+ .row{margin:0 0 3px}.row h2{font-size:12px}.cluster button{font-size:13px}
+ .presets button{flex-direction:column;gap:1px;font-size:12px;min-height:54px}
+ .presets .icon{width:28px}.plot{height:235px;margin:15px 0;padding:5px;border-radius:15px}
+ .tool{gap:clamp(1px,1.6vw,10px)}
+ .transport{display:grid;grid-template-columns:auto 1fr;margin-top:18px;padding-top:18px;gap:13px 16px}
+ .scrubber{grid-column:1/-1;grid-row:2}.meter{justify-self:end}.readouts>div{width:clamp(92px,24vw,115px);padding:0 9px}
+ #play{min-width:0;font-size:16px;padding:0 14px;gap:5px}
+ .foot{display:block;margin:29px 10px 0}
+}
+@media(max-width:365px){
+ #export{font-size:12px;padding:0 7px}#export .icon{width:15px}
+ .case{padding-left:11px;padding-right:11px}.tool{gap:0}.setting{min-width:48px}.setting output{font-size:14px}
+ .setting .label{font-size:10px}.transport{column-gap:7px}
+ #play{font-size:14px;padding:0 6px}.readouts>div{width:85px;padding:0 6px}.readouts span.value{font-size:19px}
+ .presets button{font-size:11px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".88" numOctaves="3" stitchTiles="stitch"/></filter>
+ <symbol id="chevron" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="triangle" viewBox="0 0 24 24"><path d="M5 3 21 12 5 21Z"/></symbol>
+ <symbol id="bars" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+</defs></svg>
+<main>
+<section class="case" aria-label="Cam design instrument">
+ <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+ <header>
+  <div class="brand">
+   <h1><svg class="logo" viewBox="0 0 48 36" aria-hidden="true"><path d="M0 36 13 0H23L10 36ZM14 36 27 0H37L24 36ZM28 36 41 0H48L35 36Z"/></svg>CAM BENCH</h1>
+   <p class="tagline">Change the lift. Turn the cam.</p>
+  </div>
+  <button class="key" id="export" aria-label="Export SVG geometry study in millimetres"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export SVG</button>
+ </header>
+ <div class="workspace">
+ <div class="machine">
+ <svg id="mechanism" viewBox="-240 -240 480 480" role="img" aria-label="Clockwise plate cam with an orange index, fixed degree scale and vertical pointed follower">
+ <defs>
+  <linearGradient id="rim" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#171a18"/><stop offset=".42" stop-color="#585955"/><stop offset=".7" stop-color="#242924"/><stop offset="1" stop-color="#797971"/></linearGradient>
+  <radialGradient id="well" cx=".41" cy=".38" r=".65"><stop stop-color="#464c47"/><stop offset=".65" stop-color="#252b29"/><stop offset=".94" stop-color="#131615"/><stop offset="1" stop-color="#070b0a"/></radialGradient>
+  <linearGradient id="alloy" x1=".16" x2=".75" y1="0" y2="1">
+   <stop stop-color="#f7f7ed"/><stop offset=".17" stop-color="#cacbc4"/><stop offset=".39" stop-color="#a5a9a6"/><stop offset=".56" stop-color="#dadcd6"/><stop offset=".72" stop-color="#eeeee5"/><stop offset=".94" stop-color="#acaea8"/><stop offset="1" stop-color="#939893"/>
+  </linearGradient>
+  <linearGradient id="edge" x1=".25" x2=".7" y1="0" y2="1"><stop stop-color="white"/><stop offset=".26" stop-color="#efeee6"/><stop offset=".56" stop-color="#717773"/><stop offset=".76" stop-color="#dad9cb"/><stop offset=".94" stop-color="#747772"/><stop offset="1" stop-color="#4d514f"/></linearGradient>
+  <linearGradient id="shaft"><stop stop-color="#5d6260"/><stop offset=".1" stop-color="#969a97"/><stop offset=".28" stop-color="#fffef2"/><stop offset=".48" stop-color="#d6d5ca"/><stop offset=".74" stop-color="#898f89"/><stop offset=".93" stop-color="#515654"/><stop offset="1" stop-color="#c8c9bd"/></linearGradient>
+  <linearGradient id="guard" x1=".3" y1="0" x2=".8" y2="1"><stop stop-color="#e5faff" stop-opacity=".16"/><stop offset=".32" stop-color="#d4f7fa" stop-opacity=".045"/><stop offset=".323" stop-color="#cef5fa" stop-opacity="0"/><stop offset=".78" stop-color="#c8e8ea" stop-opacity=".01"/><stop offset="1" stop-color="#d2e6e5" stop-opacity=".09"/></linearGradient>
+  <pattern id="brush" width="62" height="91" patternUnits="userSpaceOnUse" patternTransform="rotate(-17)"></pattern>
+  <filter id="shadow" x="-60%" y="-60%" height="240%" width="230%"><feDropShadow dx="1" dy="5" stdDeviation="4" flood-opacity=".62"/></filter>
+  <clipPath id="glassClip"><circle r="218"/></clipPath>
+  <clipPath id="plateClip"><use href="#outline" id="plateMask"/></clipPath>
+  <path id="outline" d=""/>
+  <g id="bolt">
+   <circle r="8" fill="#656762" stroke="#edeee8" stroke-width="1.2"/>
+   <circle r="6.6" fill="url(#edge)" stroke="#292d29"/>
+   <path d="M-4 0-2-3.5H2L4 0 2 3.5H-2Z" fill="#222524" stroke="#666a64"/>
+  </g>
+ </defs>
+ <circle r="232" fill="url(#rim)" stroke="#4c4035" stroke-width="2"/>
+ <circle r="228" fill="#222624" stroke="#777871" stroke-width="1"/>
+ <circle r="222" fill="url(#well)" stroke="#101310" stroke-width="4"/>
+ <circle r="217" fill="none" stroke="#777970" stroke-width=".8"/>
+ <circle r="171" fill="none" stroke="#757b74" stroke-width=".7"/>
+ <circle r="168" fill="none" stroke="#0a0e0d" stroke-width="2"/>
+ <g id="graduations" fill="#edece0" font-family="monospace" font-size="13" text-anchor="middle"></g>
+ <g clip-path="url(#glassClip)">
+  <g filter="url(#shadow)"><use id="back" href="#outline" fill="#555954"/></g>
+  <use id="plate" href="#outline" fill="url(#alloy)"/>
+  <g clip-path="url(#plateClip)">
+   <rect x="-170" y="-170" width="340" height="340" fill="url(#alloy)"/>
+   <rect id="grain" x="-250" y="-250" width="500" height="500" fill="url(#brush)"/>
+   <use id="lip" href="#outline" fill="none" stroke="url(#edge)" stroke-width="2.65"/>
+   <use id="engraving" href="#outline" fill="none" stroke="#545a54" stroke-width=".32"/>
+  </g>
+  <g id="rotor">
+   <circle r="91.5" fill="none" stroke="#575a52" stroke-opacity=".7" stroke-dasharray="4 4" stroke-width="1"/>
+   <path id="indexLine" stroke="#492d1c" stroke-width="6" stroke-linecap="round"/>
+   <path id="indexPaint" stroke="#ff5827" stroke-width="4" stroke-linecap="round"/>
+   <path id="indexArrow" d="M0 -7 7 5H-7Z" fill="#ff5723" stroke="#6f3d24"/>
+  </g>
+  <g filter="url(#shadow)">
+   <circle r="56" fill="url(#edge)" stroke="#343935" stroke-width="1.3"/>
+   <circle r="52" fill="#363b37" stroke="#252823" stroke-width="2"/>
+   <circle r="48" fill="url(#alloy)" stroke="url(#edge)" stroke-width="3"/>
+   <g id="hubLines"></g>
+   <g id="bolts"><use href="#bolt" y="-37"/><use href="#bolt" transform="rotate(120) translate(0 -37)"/><use href="#bolt" transform="rotate(240) translate(0 -37)"/></g>
+   <circle r="27" stroke="#50544d" fill="url(#edge)"/>
+   <circle r="22" fill="#a8aca3" stroke="#fafaf2"/>
+   <circle r="18.3" fill="#111512" stroke="#575b55" stroke-width="2"/>
+   <path d="M-17 2A17 17 0 0 1 17 2Q0 -12-17 2" fill="#020504"/>
+  </g>
+  <g id="follower">
+   <path d="M-10-145H10V-22L0 0-10-22Z" fill="url(#shaft)" stroke="#242a25" stroke-width="1.25"/>
+   <path d="M-10-22H10L0 0Z" fill="url(#edge)"/>
+   <path d="M-10-26H10" stroke="#f5551e" stroke-width="7"/>
+   <circle r="4" fill="#ff6027" stroke="#5d2b15" stroke-width="1.2"/>
+  </g>
+  <g filter="url(#shadow)">
+   <rect x="-47" y="-226" width="94" height="40" rx="6" fill="url(#rim)" stroke="#85867c"/>
+   <use href="#bolt" x="-33" y="-201"/><use href="#bolt" x="33" y="-201"/>
+   <rect x="-20" y="-227" width="40" height="48" rx="4" fill="url(#shaft)" stroke="#1d201b" stroke-width="1.5"/>
+   <path d="M-20-187H20M-20-183H20" stroke="#3b3e37" stroke-width="2"/>
+   <path d="M-5-202H5L0-195Z" fill="#353833"/>
+  </g>
+ </g>
+ <circle r="220" fill="url(#guard)" stroke="url(#edge)" stroke-opacity=".43" stroke-width="2"/>
+ <path d="M-215-32A217 217 0 0 1-63-208" fill="none" stroke="#fff" stroke-opacity=".3" stroke-linecap="round" stroke-width="2.5"/>
+ </svg>
+ </div>
+ <section class="editor" aria-labelledby="profile-title">
+  <div class="row">
+   <h2 id="profile-title">Lift profile</h2>
+   <div class="cluster">
+    <button id="undo" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h11a6 6 0 0 1 0 12h-2M9 4l-6 6 6 6"/></svg>Undo</button>
+    <button id="reset"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>Reset</button>
+   </div>
+  </div>
+  <div class="presets" role="group" aria-label="Load a lift pattern">
+   <button data-preset="single"><svg class="icon" viewBox="0 0 32 22" aria-hidden="true"><path d="M2 18C9 18 6 4 13 4S20 18 30 18"/></svg>Single rise</button>
+   <button data-preset="twin"><svg class="icon" viewBox="0 0 32 22" aria-hidden="true"><path d="M2 18C5 18 5 4 9 4S12 18 16 18 19 4 23 4 26 18 30 18"/></svg>Twin lobe</button>
+   <button data-preset="dwell"><svg class="icon" viewBox="0 0 32 22" aria-hidden="true"><path d="M2 18C8 18 5 5 11 5H21C27 5 24 18 30 18"/></svg>Dwell</button>
+  </div>
+  <div class="screen plot">
+   <canvas id="trace" tabindex="0" role="slider" aria-label="Lift at selected point" aria-valuemin="0" aria-valuemax="24" aria-describedby="edit-help"></canvas>
+  </div>
+  <div class="point-tools">
+   <div class="tool">
+    <button class="key" id="prev" aria-label="Previous point"><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></button>
+    <div class="setting"><span class="label">Point</span><output id="point"></output></div>
+    <button class="key" id="next" aria-label="Next point"><svg class="icon" aria-hidden="true" style="transform:rotate(180deg)"><use href="#chevron"/></svg></button>
+   </div>
+   <div class="tool">
+    <button class="key" id="minus" aria-label="Decrease point lift by 1 millimetre"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <div class="setting"><span class="label">Lift</span><output id="height"></output></div>
+    <button class="key" id="plus" aria-label="Increase point lift by 1 millimetre"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+   </div>
+  </div>
+ </section>
+ </div>
+ <div class="transport">
+  <button class="key" id="play"><svg class="icon" aria-hidden="true"><use id="playIcon" href="#triangle"/></svg><span>Play</span></button>
+  <div class="scrubber">
+   <div class="rail" aria-hidden="true">
+    <div class="ticks"></div>
+    <div class="numbers"><span>0°</span><span style="left:25%">90°</span><span style="left:50%">180°</span><span style="left:75%">270°</span><span style="left:100%">360°</span></div>
+   </div>
+   <input id="scrub" type="range" min="0" max="360" step="0.1" value="60" aria-label="Cam angle in degrees">
+  </div>
+  <div class="screen meter">
+   <div class="readouts">
+    <div><span class="label">Angle</span><span id="angle" class="value"></span><span class="unit">°</span></div>
+    <div><span class="label">Lift</span><span id="lift" class="value"></span><span class="unit">mm</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+<div class="foot">
+ <p id="edit-help">Drag the trace to set lift in mm. On the plot, ← → select a point and ↑ ↓ change lift.</p>
+ <details id="info"><summary>How it works</summary></details>
+</div>
+<div class="notes" hidden id="notes">
+ <p>The orange index starts at the top. One clockwise turn takes it from 0° to 360°, the same point. The orange line on the plot follows the shaft angle. The bright dot under the vertical guide marks contact.</p>
+ <p>Each 30° point sets lift from 0 to 24 mm above the dashed 30 mm base circle. A smooth curve joins the points. Equal neighbours give a dwell. Editing pauses the cam at that point.</p>
+ <p>This study assumes a pointed, in-line follower held against the edge. It models no roller, load, inertia, friction or wear. The 1:1 SVG shows the cam at 0° with a separate Ø12 mm reference bore and dimensions. It is a geometry study only, unsuitable for fabrication.</p>
+</div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const patterns = {
+  single: [1,3,10,20,24,21,14,9,7,6,5,2],
+  twin:   [2,6,15,21,15,6,2,6,15,21,15,6],
+  dwell:  [0,0,4,17,22,22,22,22,17,4,0,0]
+};
+const BASE=30, LIMIT=24, COUNT=12, STEP=360/COUNT, N=3600, SCALE=3.05;
+const RAD=Math.PI/180;
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const fmt=v=>Number(v.toFixed(4));
+const initial=()=>({knots:patterns.single.slice(),selected:2,tick:600});
+let state=initial(), previous=null, drag=null, motion=null, geometry;
+const trace=$('trace'), ctx=trace.getContext('2d');
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const presets=[...document.querySelectorAll('[data-preset]')];
+
+// Periodic cubic Hermite interpolation. A turning point or plateau has zero slope.
+function liftAt(knots,deg) {
+  const pos=deg/STEP, i=Math.floor(pos), u=pos-i;
+  const k=offset=>knots[(i+offset+COUNT)%COUNT];
+  const a=k(0), b=k(1);
+  const slope=(p,q)=>p*q<=0?0:2*p*q/(p+q);
+  return a+(b-a)*u*u*(3-2*u)+u*(1-u)*((1-u)*slope(a-k(-1),b-a)-u*slope(b-a,k(2)-b));
+}
+// At rest the material point destined for the top after a clockwise rotation
+// through theta is at (-r sin(theta), -r cos(theta)) in SVG coordinates.
+function build(knots) {
+  const samples=[], path=[];
+  for(let t=0;t<N;t++){
+    const angle=t*360/N, h=liftAt(knots,angle), r=BASE+h;
+    const x=fmt(-r*Math.sin(angle*RAD)), y=fmt(-r*Math.cos(angle*RAD));
+    samples.push({x,y,h});
+    path.push(x+' '+y);
+  }
+  return {samples,d:'M'+path.join(' L')+' Z'};
+}
+function decorate(){
+  let marks='',grain='',rings='';
+  for(let i=0;i<180;i++){
+    const a=i*2;
+    if(a<14||a>346)continue;
+    const len=a%30===0?13:a%10===0?9:4.5;
+    marks+='<path transform="rotate('+a+')" d="M0 -210v'+len+'" stroke="#dadbd1" stroke-width="'+(len>5?1.7:.85)+'"/>';
+    if(a%30===0)marks+='<text x="'+(184*Math.sin(a*RAD))+'" y="'+(-184*Math.cos(a*RAD)+4)+'">'+a+'</text>';
+  }
+  $('graduations').innerHTML=marks;
+  for(let i=0;i<182;i++){
+    const v=(i*1777%117)/117;
+    grain+='<path d="M0 '+(i*.5)+'h62" stroke="'+(v<.5?'#272c28':'white')+'" stroke-width=".42" opacity="'+(.2*v)+'"/>';
+  }
+  $('brush').innerHTML=grain;
+  for(let r=29;r<48;r+=1.1)rings+='<circle r="'+r+'" fill="none" stroke="#3e403a" stroke-opacity=".33" stroke-width=".4"/>';
+  $('hubLines').innerHTML=rings;
+  document.querySelector('.ticks').innerHTML='<i></i>'.repeat(37);
+}
+function rebuild(){
+  geometry=build(state.knots);
+  $('outline').setAttribute('d',geometry.d);
+  const end=-(BASE+state.knots[0])*SCALE+11;
+  for(const id of ['indexLine','indexPaint'])$(id).setAttribute('d','M0 -57V'+(end+7));
+  $('indexArrow').setAttribute('transform','translate(0 '+end+')');
+  for(const key of presets)key.setAttribute('aria-pressed',state.knots.every((v,i)=>patterns[key.dataset.preset][i]===v));
+}
+function updateControls(){
+  const {selected,knots}=state;
+  $('point').value=(selected*STEP)+'°';
+  $('height').value=knots[selected]+' mm';
+  trace.setAttribute('aria-valuenow',knots[selected]);
+  trace.setAttribute('aria-valuetext',knots[selected]+' millimetres at '+(selected*STEP)+' degrees');
+  $('undo').disabled=!previous;
+  $('minus').disabled=knots[selected]===0;
+  $('plus').disabled=knots[selected]===LIMIT;
+}
+function draw(){
+  const {tick}=state, a=tick/10, h=geometry.samples[tick%N].h;
+  const turn='rotate('+a+')', transform=turn+' scale('+SCALE+')';
+  for(const id of ['plate','plateMask','lip'])$(id).setAttribute('transform',transform);
+  $('engraving').setAttribute('transform',turn+' scale('+(SCALE-.115)+')');
+  $('back').setAttribute('transform','translate(0 5) '+transform);
+  for(const id of ['grain','rotor','bolts'])$(id).setAttribute('transform',turn);
+  $('follower').setAttribute('transform','translate(0 '+(-(BASE+h)*SCALE)+')');
+  $('angle').textContent=a.toFixed(1);
+  $('lift').textContent=h.toFixed(1);
+  $('scrub').value=a;
+  if(!motion)updateControls();
+  plot();
+}
+function bounds(){
+  const {width:w,height:h}=trace.getBoundingClientRect();
+  const left=w<370?32:44, right=w<370?20:28;
+  return {w,h,left,top:22,pw:w-left-right,ph:h-59};
+}
+function plot(){
+  const {w,h,left,top,pw,ph}=bounds();
+  const ratio=Math.min(3,window.devicePixelRatio||1);
+  if(trace.width!==Math.round(w*ratio)||trace.height!==Math.round(h*ratio)){
+    trace.width=Math.round(w*ratio); trace.height=Math.round(h*ratio);
+  }
+  ctx.setTransform(trace.width/w,0,0,trace.height/h,0,0);
+  ctx.clearRect(0,0,w,h);
+  const x=i=>left+pw*i/N, y=v=>top+ph*(1-v/LIMIT), bottom=y(0);
+  const line=(x1,y1,x2,y2,color,width=1)=>{
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+  };
+  const circle=(cx,cy,r,fill,stroke,width=2)=>{
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+    if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
+  };
+  ctx.font=(w<370?'11':'13')+'px '+getComputedStyle(document.body).getPropertyValue('--mono');
+  ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#bed1b9';
+  for(let j=0;j<=LIMIT;j+=3){
+    line(left,y(j),left+pw,y(j),j%6?'#a0d3ac24':'#b7deb04d');
+    if(j%6===0)ctx.fillText(j,left-10,y(j));
+  }
+  ctx.textAlign='center';
+  for(let j=0;j<=COUNT;j++){
+    const px=x(j*N/COUNT);
+    line(px,top,px,bottom,j%3?'#b7deb030':'#b7deb056');
+    if(j%3===0)ctx.fillText(j*STEP+'°',px,bottom+20);
+  }
+  const phosphor='#ceffbf';
+  ctx.beginPath();ctx.moveTo(left,y(state.knots[0]));
+  for(let i=5;i<=N;i+=5)ctx.lineTo(x(i),y(geometry.samples[i%N].h));
+  ctx.lineWidth=2.5;ctx.strokeStyle=phosphor;ctx.shadowBlur=7;ctx.shadowColor='#94ff90a1';ctx.stroke();ctx.shadowBlur=0;
+  ctx.lineTo(x(N),bottom);ctx.lineTo(left,bottom);ctx.closePath();
+  const shade=ctx.createLinearGradient(0,top,0,bottom);
+  shade.addColorStop(0,'#c6ffae38');shade.addColorStop(1,'#b9fa920a');
+  ctx.fillStyle=shade;ctx.fill();
+  const active=x(state.tick), orange='#ff9563';
+  line(active,top-10,active,bottom+7,orange,1.6);
+  ctx.fillStyle=orange;ctx.beginPath();ctx.moveTo(active-5,top-13);ctx.lineTo(active+5,top-13);ctx.lineTo(active,top-6);ctx.fill();
+  for(let j=0;j<=COUNT;j++){
+    const px=x(j*N/COUNT), py=y(state.knots[j%COUNT]), focus=state.selected===j%COUNT;
+    if(focus)circle(px,py,9.2,'#1f352c',phosphor,1.5);
+    circle(px,py,w<360?4:5,focus?phosphor:'#21382d',phosphor);
+  }
+  circle(active,y(geometry.samples[state.tick%N].h),5.5,orange,'#382b1e',1.5);
+}
+function stop(){
+  if(motion)cancelAnimationFrame(motion.frame);
+  motion=null;
+  $('playIcon').setAttribute('href','#triangle');
+  $('play').lastElementChild.textContent='Play';
+}
+function frame(now){
+  if(!motion)return;
+  state.tick=(motion.start+Math.round(Math.max(0,now-motion.time)*motion.rate))%N;
+  draw();
+  motion.frame=requestAnimationFrame(frame);
+}
+function snapshot(){return {...state,knots:state.knots.slice()}}
+function commit(before){
+  if(before.knots.some((v,i)=>v!==state.knots[i]))previous=before;
+  draw();
+}
+function focusPoint(i){
+  state.selected=(i+COUNT)%COUNT;
+  state.tick=i===COUNT?N:state.selected*N/COUNT;
+}
+function edit(value){
+  stop();
+  const old=snapshot();
+  if(!(state.selected===0&&state.tick===N))focusPoint(state.selected);
+  state.knots[state.selected]=clamp(value,0,LIMIT);
+  rebuild();commit(old);
+}
+function selectPoint(delta){
+  stop();focusPoint(state.selected+delta);draw();
+}
+function pointerEdit(e){
+  const {left,top,pw,ph}=bounds(), box=trace.getBoundingClientRect();
+  if(!drag){
+    stop();
+    drag={id:e.pointerId,before:snapshot()};
+    trace.setPointerCapture(e.pointerId);
+    focusPoint(clamp(Math.round((e.clientX-box.left-left)*COUNT/pw),0,COUNT));
+  }
+  const value=clamp(Math.round((1-(e.clientY-box.top-top)/ph)*LIMIT),0,LIMIT);
+  if(value!==state.knots[state.selected]){
+    state.knots[state.selected]=value;
+    rebuild();
+  }
+  draw();
+}
+// Keep one gesture in charge until its pointer is released.
+for(const type of ['click','keydown','pointerdown'])document.querySelector('.case').addEventListener(type,e=>{
+  if(drag&&e.target!==trace){e.preventDefault();e.stopPropagation()}
+},true);
+trace.onpointerdown=e=>{if(!drag&&e.button===0)pointerEdit(e)};
+trace.onpointermove=e=>{if(drag?.id===e.pointerId)pointerEdit(e)};
+trace.onlostpointercapture=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const old=drag.before;drag=null;commit(old);
+};
+trace.onpointercancel=e=>{
+  if(drag?.id!==e.pointerId)return;
+  state=drag.before;drag=null;rebuild();draw();
+};
+trace.onkeydown=e=>{
+  if(drag)return;
+  const h=state.knots[state.selected];
+  switch(e.key){
+    case 'ArrowLeft':selectPoint(-1);break;
+    case 'ArrowRight':selectPoint(1);break;
+    case 'ArrowUp':edit(h+1);break;
+    case 'ArrowDown':edit(h-1);break;
+    case 'Home':edit(0);break;
+    case 'End':edit(LIMIT);break;
+    default:return;
+  }
+  e.preventDefault();
+};
+$('prev').onclick=()=>selectPoint(-1);
+$('next').onclick=()=>selectPoint(1);
+$('minus').onclick=()=>edit(state.knots[state.selected]-1);
+$('plus').onclick=()=>edit(state.knots[state.selected]+1);
+function loadPreset(name){
+  stop();
+  const old=snapshot();
+  state=initial();
+  state.knots=patterns[name].slice();
+  rebuild();commit(old);
+}
+for(const button of presets)button.onclick=()=>loadPreset(button.dataset.preset);
+$('reset').onclick=()=>loadPreset('single');
+$('undo').onclick=()=>{
+  if(!previous)return;
+  stop();state=previous;previous=null;rebuild();draw();
+};
+$('play').onclick=()=>{
+  if(motion){stop();return}
+  $('playIcon').setAttribute('href','#bars');
+  $('play').lastElementChild.textContent='Pause';
+  motion={start:state.tick,time:performance.now(),rate:reduceMotion.matches ? .15 : .3};
+  motion.frame=requestAnimationFrame(frame);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+$('scrub').onpointerdown=stop;
+$('scrub').oninput=e=>{stop();state.tick=Math.round(Number(e.target.value)*10);draw()};
+$('scrub').onkeydown=e=>{
+  const sign={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+  if(sign){
+    e.preventDefault();stop();
+    state.tick=clamp(state.tick+sign*(e.shiftKey?300:10),0,N);draw();
+  }
+};
+$('info').ontoggle=()=>$('notes').hidden=!$('info').open;
+
+// Drawing coordinates are millimetres. The viewport has the same dimensions.
+function drawing(g){
+  const xs=g.samples.map(p=>p.x), ys=g.samples.map(p=>p.y);
+  const l=Math.min(...xs), r=Math.max(...xs), t=Math.min(...ys), b=Math.max(...ys);
+  const ly=ys[xs.indexOf(l)], ry=ys[xs.indexOf(r)], tx=xs[ys.indexOf(t)], bx=xs[ys.indexOf(b)];
+  const wide=(r-l).toFixed(2), high=(b-t).toFixed(2);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="168mm" height="172mm" viewBox="0 0 168 172" font-family="sans-serif" font-size="3.3" fill="#21322f">
+<title>Cam Bench — geometry study at 0 degrees</title>
+<desc>Clockwise radial cam for an ideal pointed follower. Millimetres. Reference bore only. Unsuitable for fabrication.</desc>
+<text x="7" y="11" font-weight="bold" font-size="5">CAM BENCH</text>
+<text x="161" y="11" text-anchor="end">GEOMETRY STUDY   /   1:1   /   mm</text>
+<path d="M7 15H161 M7 155H161" stroke="#21322f" stroke-width=".3"/>
+<g transform="translate(84 82)">
+ <path id="profile" fill="none" stroke="#172925" stroke-width=".38" stroke-linejoin="round" d="${g.d}"/>
+ <circle id="reference-bore" r="6" fill="none" stroke="#172925" stroke-width=".28"/>
+ <g id="construction" fill="none" stroke="#587571" stroke-width=".2">
+  <circle id="base" r="30" stroke-dasharray="1.5 1"/>
+  <path d="M0 -57V9 M-9 0H9" stroke-dasharray="4 1 .7 1"/>
+  <path d="M6 -59Q15 -58.5 21 -55.5"/>
+ </g>
+ <text x="0" y="-59" text-anchor="middle">0°</text>
+ <path d="M21 -55.5l-3 -2.7 -1 2.2Z"/>
+ <text x="24" y="-55">CW</text>
+ <g id="dimensions">
+  <g fill="none" stroke="#21322f" stroke-width=".22">
+   <path d="M21.2132 -21.2132L55 -55H77 M4.2426 4.2426L55 55H77"/>
+   <path d="M${l} ${fmt(ly+1)}V66 M${r} ${fmt(ry+1)}V66 M${l} 63H${r}"/>
+   <path d="M${fmt(tx-1)} ${t}H-67 M${fmt(bx-1)} ${b}H-67 M-64 ${t}V${b}"/>
+  </g>
+  <path d="M21.2132 -21.2132l1.7 -3.1 1.4 1.4Z M4.2426 4.2426l3.1 1.7 -1.4 1.4Z
+   M${l} 63l3 -1v2Z M${r} 63l-3 -1v2Z M-64 ${t}l1 3h-2Z M-64 ${b}l1 -3h-2Z"/>
+  <text x="77" y="-57" text-anchor="end">R30 BASE</text>
+  <text x="77" y="53" text-anchor="end">Ø12 REF</text>
+  <text x="${(l+r)/2}" y="61.5" text-anchor="middle">${wide}</text>
+  <text transform="translate(-66 ${(t+b)/2}) rotate(-90)" text-anchor="middle">${high}</text>
+ </g>
+</g>
+<text x="7" y="162">Ø12 reference bore   /   In-line point contact   /   Outline at zero rotation</text>
+<text x="7" y="168" font-weight="bold">Geometry study only. Unsuitable for fabrication.</text>
+</svg>`;
+}
+$('export').onclick=()=>{
+  const file=new Blob([drawing(geometry)],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(file);
+  const link=document.createElement('a');
+  link.href=url;link.download='cam-bench-study.svg';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+
+// Read-only diagnostics, including an independent check of the inverse rotation.
+function check(knots,g){
+  const doc=new DOMParser().parseFromString(drawing(g),'image/svg+xml');
+  const path=doc.querySelector('#profile')?.getAttribute('d');
+  const err=Math.max(...knots.map((k,i)=>Math.abs(k-g.samples[i*N/COUNT].h)));
+  let worst=0, between=0;
+  for(let i=0;i<N;i++){
+    const {x,y,h}=g.samples[i], a=i*2*Math.PI/N, c=Math.cos(a),s=Math.sin(a);
+    worst=Math.max(worst,Math.hypot(x*c-y*s,x*s+y*c+BASE+h));
+    const j=Math.floor(i*COUNT/N), k=knots[j], next=knots[(j+1)%COUNT];
+    between=Math.max(between,h-Math.max(k,next),Math.min(k,next)-h);
+  }
+  return {nodeError:err,contactErrorMM:worst,overshootMM:between,
+    seam:liftAt(knots,360)===knots[0],samePath:path===g.d&&path.endsWith(' Z'),
+    scale:doc.documentElement.getAttribute('viewBox')==='0 0 168 172'&&
+      doc.documentElement.getAttribute('width')==='168mm'&&doc.documentElement.getAttribute('height')==='172mm'};
+}
+function poseErrorMM(){
+  // Compare the transformed edge vertex with the actual follower tip origin.
+  const sample=geometry.samples[state.tick%N];
+  const edge=new DOMPoint(sample.x,sample.y).matrixTransform($('plate').getCTM());
+  const delta=edge.matrixTransform($('follower').getCTM().inverse());
+  return Math.hypot(delta.x,delta.y)/SCALE;
+}
+window.camBench=Object.freeze({
+  read:()=>({...snapshot(),angle:state.tick/10,lift:geometry.samples[state.tick%N].h,playing:!!motion}),
+  svg:()=>drawing(geometry),
+  test:()=>({
+    current:check(state.knots,geometry),
+    rendered:$('outline').getAttribute('d')===geometry.d,poseErrorMM:poseErrorMM(),
+    ...Object.fromEntries(Object.entries(patterns).map(([key,knots])=>[key,check(knots,build(knots))]))
+  })
+});
+decorate();rebuild();draw();
+new ResizeObserver(plot).observe(trace);
+</script>
+</body>
+</html>
