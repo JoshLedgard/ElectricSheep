@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Between the Frames — 2026-12-27</title>
+<style>
+:root{--ink:#121212;--paper:#f7f7f4;--red:#c52a16;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif}
+button,summary{cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
+button{appearance:none;border:0;border-radius:0;padding:0;background:transparent;min-width:44px;min-height:44px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px;position:relative;z-index:2}
+button:disabled{cursor:default;opacity:.42}
+button svg{pointer-events:none}
+svg{display:block;width:100%;height:auto}
+[hidden]{display:none!important}
+h1,h2,h3,p,figure{margin:0}
+main{width:min(94%,1410px);margin:0 auto;container-type:inline-size}
+.mono,.band,.timeline,.date,footer,summary{font:bold 13px/1.2 var(--mono);letter-spacing:.025em;text-transform:uppercase}
+.mast{display:flex;justify-content:space-between;align-items:center;padding:2cqw 0 1.25cqw;border-bottom:5px solid}
+h1{font-size:7.85cqw;font-weight:800;letter-spacing:-.049em;line-height:.91;margin-left:-.055em;white-space:nowrap}
+.date{display:grid;justify-items:end;gap:.7cqw;font-size:1.12cqw;align-content:center}
+.date svg{width:10.7cqw}
+.reel{display:flex;align-items:center;gap:1.5cqw;min-height:clamp(64px,5.9cqw,86px)}
+.reel h2{font-size:clamp(24px,2.6cqw,40px);letter-spacing:-.055em}
+#next{margin-left:auto;font-weight:600;display:flex;gap:12px;align-items:center;font-size:17px;letter-spacing:-.025em}
+#next svg,.action svg{width:34px}
+.layout{display:grid;grid-template-columns:minmax(0,2.08fr) minmax(0,1fr);gap:1.8cqw;align-items:stretch}
+.lead{min-width:0}
+.picture{display:block;background:#d8d8d8;color:black;position:relative}
+.picture svg{aspect-ratio:2}
+.band{display:flex;align-items:center;justify-content:space-between;gap:8px;color:white;background:var(--ink);padding:0 14px;height:39px;font-size:clamp(12px,1.05cqw,15px)}
+.band span:first-child{display:flex;align-items:center;gap:10px}
+.band span:first-child:before{content:"";width:9px;height:9px;background:currentColor}
+.band.proposed span:first-child:before{background:none;border:1px solid white}
+#clock{font-variant-numeric:tabular-nums}
+.timeline{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:4px;background:var(--ink);margin-top:1.1cqw;padding:15px 4px;position:relative}
+.timeline:before,.timeline:after{position:absolute;left:0;right:0;height:6px;content:"";background:linear-gradient(to right,transparent 25%,var(--paper) 25% 75%,transparent 75%) center/2.38% 100% repeat-x}
+.timeline:before{top:4px}.timeline:after{bottom:4px}
+.cell{display:flex;align-items:center;justify-content:center;gap:.8cqw;background:#e5e5e2;color:var(--ink);font:bold clamp(18px,1.8cqw,26px) var(--mono);height:clamp(46px,4.4cqw,64px)}
+.cell .mark{font-size:.85em;font-weight:400}
+.cell.shot{background:#3c3c3c;color:white}
+.cell.active{background:var(--red);color:white}
+.cell:focus-visible{outline:2px solid white;outline-offset:0;box-shadow:inset 0 0 0 3px var(--ink)}
+.cell:disabled{opacity:1}
+.timeline.locked .cell:not(.active,.shot){color:#aaa;background:#333}
+.side{border-left:1px solid;padding-left:1.8cqw;min-width:0;display:flex;flex-direction:column}
+#opening,#preview,#outcome,#reveal{display:flex;flex-direction:column;flex:1}
+#other{display:block;text-align:left;width:100%}
+#other .band{font-size:clamp(11px,.96cqw,14px);height:34px;padding:0 10px}
+.intro{margin-top:auto;padding-top:1.6cqw}
+.intro svg{width:5cqw;color:var(--red);margin:0 0 1.2cqw}
+h3{font-size:3.8cqw;letter-spacing:-.052em;line-height:1;font-weight:700}
+.copy{font-size:clamp(16px,1.56cqw,23px);letter-spacing:-.022em;line-height:1.32;margin-top:1.05cqw;max-width:40ch}
+.eyebrow{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:1cqw;font-size:clamp(11px,1.01cqw,14px)}
+.eyebrow span:first-child,.ink{color:var(--red)}
+#choices{display:grid;gap:6px;flex:1;grid-template-rows:repeat(3,1fr);min-height:0}
+.option{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 5px 5px 1cqw;border:1px solid #888;text-align:left}
+.option[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}
+.option strong{display:block;font-size:clamp(22px,2.5cqw,40px);line-height:1;letter-spacing:-.06em}
+.option .mono{font-size:clamp(10px,.9cqw,13px);display:block;margin-top:4px}
+.option .picture{width:69%;max-width:20cqw}
+.action,.minor{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;padding:0 16px;font-size:clamp(17px,1.55cqw,23px);font-weight:bold;letter-spacing:-.035em;margin-top:1cqw}
+.action{color:white;background:var(--red)}
+.minor{border:1px solid var(--ink);justify-content:center;font-size:17px}
+#outcome .copy,#reveal .copy{font-size:clamp(16px,1.4cqw,21px);margin-bottom:1.4cqw}
+#matches{margin-bottom:auto}
+.match{display:flex;align-items:center;gap:1.1cqw;padding:.48cqw 0;border-top:1px solid #999}
+.match b{font-size:clamp(20px,1.9cqw,30px)}
+.match .picture{width:31%}
+.match .mono{font-size:clamp(11px,1cqw,14px)}
+.match.miss{color:#616161}
+#transport{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+#transport .action,#transport .minor{justify-content:center;min-width:0;margin:0}
+#transport .action{grid-column:1/-1}
+#reveal .picture{margin-bottom:1.3cqw}
+footer{margin-top:1.8cqw;border-top:2px solid;display:flex;align-items:baseline;justify-content:space-between;font-size:12px;gap:8px}
+summary{list-style:none;min-height:48px;display:flex;align-items:center;justify-content:flex-end;gap:14px;font-size:inherit}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:21px}
+details[open] summary:after{content:"−"}
+details p{font:16px/1.5 "Helvetica Neue",Arial,sans-serif;letter-spacing:0;text-transform:none;padding:4px 0 24px;max-width:54ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(hover:hover){
+#next:hover,summary:hover{color:var(--red)}
+.cell:not(:disabled):hover,.minor:not(:disabled):hover,.action:hover{background:var(--ink);color:white;box-shadow:inset 0 0 0 1px white}
+.option:hover{border-color:var(--red)}
+#other:hover .band{background:var(--red)}
+}
+@media(max-width:960px) and (min-width:761px){
+.layout{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}
+.option .picture{width:61%}
+.intro svg{width:4cqw}
+.intro .copy{font-size:15px}
+.cell{gap:5px}
+#preview .action,.minor,#outcome .action{min-height:44px}
+#outcome .copy{font-size:15px}
+#choices{gap:4px}
+}
+@media(max-width:760px){
+main{width:min(94%,590px)}
+.mast{padding:20px 0 12px;border-bottom-width:4px;position:relative}
+h1{font-size:15.85cqw;line-height:.86;white-space:normal}
+h1 span{display:block}
+.date{position:absolute;right:0;top:21px;font-size:2.7cqw;gap:1.35cqw}
+.date svg{width:23cqw}
+.reel{min-height:56px;gap:3cqw}
+.reel .mono{font-size:clamp(10px,2.85cqw,13px);letter-spacing:0}
+.reel h2{font-size:clamp(19px,5.7cqw,28px)}
+#next{gap:6px;font-size:clamp(14px,3.5cqw,17px)}
+#next svg{width:6cqw}
+.layout{display:block}
+.band{height:32px;padding:0 10px;font-size:clamp(11px,3.1cqw,14px)}
+.timeline{margin-top:9px;gap:2px;padding:12px 2px}
+.timeline:before,.timeline:after{height:5px;background-size:4.76% 100%}
+.cell{flex-direction:column;gap:1px;font-size:17px}
+.cell .mark{font-size:13px;height:13px;line-height:13px}
+.side{margin-top:16px;padding:0;border:0}
+#opening{flex-direction:column-reverse;gap:16px}
+.intro{padding:0;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.intro svg{grid-column:2;grid-row:1;transform:rotate(90deg);width:8cqw;margin:0}
+h3{font-size:clamp(30px,8.2cqw,42px)}
+.copy,.intro .copy,#outcome .copy,#reveal .copy{font-size:clamp(16px,4.25cqw,20px);margin:0;grid-column:1/-1;max-width:none}
+#other .band{font-size:12px;height:32px}
+.eyebrow{margin-bottom:9px;font-size:12px}
+.option{padding:4px 5px 4px 5cqw}
+.option>span:first-child{display:flex;align-items:center;gap:4cqw}
+.option strong{font-size:26px}
+.option .mono{font-size:11px;margin:0}
+.option .picture{width:43%;max-width:none}
+.action,.minor{margin-top:9px;min-height:46px;font-size:17px}
+#outcome .copy,#reveal .copy{margin:7px 0 12px}
+.match{padding:4px 0;gap:4cqw}
+.match .picture{width:26%}
+.match .mono{font-size:12px}
+#reveal .picture{display:none}
+footer{margin-top:18px;font-size:10px}
+footer:has(details[open]){display:block}
+}
+@media(max-width:348px){
+main{width:calc(100% - 20px)}
+.timeline{gap:1px;padding-left:1px;padding-right:1px;margin-left:-8px;margin-right:-8px}
+footer{letter-spacing:0}
+#next{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="mast">
+<h1>BETWEEN <span>THE FRAMES</span></h1>
+<div class="date">
+<svg viewBox="0 0 128 38" aria-hidden="true">
+<g stroke="currentColor" stroke-width="2" fill="none">
+<circle cx="19" cy="19" r="18"/><circle cx="41" cy="19" r="18"/><circle cx="60" cy="19" r="18"/><circle cx="76" cy="19" r="18"/><circle cx="89" cy="19" r="18"/><circle cx="100" cy="19" r="18"/><circle cx="109" cy="19" r="18" fill="currentColor"/>
+</g></svg>
+<time datetime="2026-12-27">27 DEC 2026</time>
+</div>
+</header>
+<div class="reel"><span id="number" class="mono"></span><h2 id="title"></h2>
+<button id="next">Next reel <svg aria-hidden="true" viewBox="0 0 36 16"><path d="M0 8H34M26 1L34 8 26 15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<div class="layout">
+<section class="lead" aria-label="Fixed camera">
+<figure>
+<div id="stage" class="picture"></div>
+<figcaption id="caption" class="band"><span id="frame"></span><span id="clock"></span></figcaption>
+</figure>
+<div class="timeline" role="group" aria-label="Exposure times in seconds" id="strip"></div>
+</section>
+<section class="side" aria-label="Observation desk">
+<div id="opening">
+<button id="other"><span id="end" class="picture"></span><span class="band"><span id="endLabel"></span><span aria-hidden="true">↗</span></span></button>
+<div class="intro">
+<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M55 5L7 53M7 11V53H49" stroke="currentColor" stroke-width="8" fill="none"/></svg>
+<h3>One more shot.</h3>
+<p class="copy">Three motions fit both shots. Preview frames <b>01–05</b> to find a moment that tells them apart.</p>
+</div>
+</div>
+<div id="preview" hidden>
+<p class="mono eyebrow"><span id="predictLabel"></span><span>Tap to enlarge</span></p>
+<div id="choices" role="group" aria-label="Predicted views"></div>
+<button class="action" id="take">Take exposure <svg aria-hidden="true" viewBox="0 0 36 16"><path d="M0 8H34M26 1L34 8 26 15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+</div>
+<div id="outcome" hidden>
+<div class="mono eyebrow"><span id="taken"></span></div>
+<h3 id="result"></h3>
+<p class="copy" id="why"></p>
+<div id="matches"></div>
+<button class="action" id="show">Reveal motion <span aria-hidden="true">▶</span></button>
+<button class="minor" id="retry">Retry</button>
+</div>
+<div id="reveal" hidden>
+<div class="mono eyebrow"><span id="playState"></span><span>6 seconds</span></div>
+<h3 id="truth"></h3>
+<p class="copy" id="recap"></p>
+<div class="picture" id="sample"></div>
+<div id="transport">
+<button class="action" id="toggle">Play</button>
+<button class="minor" id="back">Step back</button><button class="minor" id="forward">Step forward</button>
+</div>
+<button class="minor" id="again">Retry</button>
+</div>
+</section>
+</div>
+<footer><span>Fixed camera &nbsp;/&nbsp; 1 s intervals</span>
+<details><summary>How it works</summary>
+<p>Each letter follows a different speed over the same six seconds. Compare their positions at one instant. A visible difference can rule a motion out. An obstruction can erase that difference completely. Enlarging a prediction only changes the view. You get one extra exposure, then you can reveal the full motion or retry the same reel.</p>
+</details></footer>
+<div class="sr" role="status" id="status" aria-atomic="true"></div>
+</main>
+<script>
+"use strict";
+// Coordinates are in the fixed camera's 1000 by 500 image plane.
+const $ = id => document.getElementById(id);
+const seq = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join("");
+const rect = (x,y,w,h,fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+const path = (d,f,s="none",w=1) => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+const line = (d,s="#111",w=2) => path(d,"none",s,w);
+const circle = (x,y,r,f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const group = (tr,items) => `<g transform="${tr}">${items}</g>`;
+const use = id => `<use href="#${id}"/>`;
+const black="#111",white="#fafafa";
+function sky(sunX,sunY){
+  return rect(0,0,1000,500,"url(#sky)")+circle(sunX,sunY,58,white)+
+  path("M0 83L115 83 163 87 282 90H0ZM620 102L761 95 835 97 912 87H1000V104H680ZM53 128L209 117 326 128ZM496 53L658 46 722 52Z","#eaeaea");
+}
+function forest(offset,y,n,spread,scale,ink){
+  return seq(n,i=>{
+    const x=offset+i*spread, h=(.4+.6*(i*77%41)/41)*scale;
+    return group(`translate(${x} ${y+12*Math.sin(i*.29)}) scale(${h/100})`,path("M0 -100L-9 -67 -5 -69 -15 -48 -10 -51 -20 -26 -14 -30 -24 -5 -4 -7 -4 20H4V-7L24 -5 13 -29 19 -27 9 -51 15 -48 4 -70 9 -68Z",ink));
+  });
+}
+const mountains =
+ path("M0 144L47 123 81 138 112 124 168 162 200 140 244 159 514 184 585 143 620 159 670 127 720 152 758 141 787 163 846 136 866 139 923 109 958 121 1000 107V500H0Z","#aaa")+
+ path("M0 176L58 148 109 175 138 158 244 198 599 185 695 154 739 167 759 159 800 177 886 152 940 174 1000 151V350H0Z","#838383")+
+ path("M0 221L108 201 172 153 206 163 250 118 285 113 322 82 344 80 384 37 413 59 434 89 452 86 509 147 558 116 575 122 613 172 639 179 652 176 717 224 783 269 867 326H0Z","#515151")+
+ path("M0 221L108 201 172 153 206 163 250 118 285 113 322 82 344 80 384 37 372 83 338 121 361 113 312 169 302 160 230 220 268 171 222 195 175 224 197 194 157 220 162 201 100 231Z","#ddd")+
+ path("M384 37L413 59 434 89 452 86 509 147 491 142 450 111 465 142 421 98 397 83 406 110 379 82 366 95 382 62 340 102 323 103 304 123 288 121 240 162 250 140 205 178 178 176 145 194 172 153 206 163 250 118 285 113 322 82 344 80Z",white)+
+ path("M558 116L575 122 613 172 639 179 652 176 717 224 672 205 654 189 659 204 620 187 632 209 568 136 537 160 557 132 509 172 482 161 514 154Z",white)+
+ path("M384 86L430 135 499 221 474 212 429 156 451 201 392 131 404 164 354 134 372 110 335 129Z M561 151L640 247 574 203 578 228 536 193 518 199Z M281 144L196 229 263 191 260 207 333 140 299 155 355 96Z","#333")+
+ path("M385 93L323 193 373 144 368 175 390 155 455 210 475 252 267 236Z M620 217L551 167 574 218 539 210 502 171 533 242Z","url(#hatch)")+
+ path("M0 176L100 201 156 233 289 268 442 271 617 251 750 218 817 220 1000 160V500H0Z","#696969")+
+ path("M0 198L107 227 255 277 572 310 751 267 916 216 1000 207V500H0Z","#989898")+
+ path("M0 236L142 270 299 304 628 295 849 255 1000 239V500H0Z","#c4c4c4");
+
+function railing(x,y,w,h,n){
+ return line(`M${x} ${y}h${w}M${x} ${y+h*.5}h${w}`,black,2.6)+seq(n+1,i=>rect(x+i*(w-3)/n,y-2,3,h+2,black));
+}
+function viaduct(){
+  return sky(793,89)+mountains+
+  forest(-5,305,49,21,49,"#888")+
+  path("M0 270L165 310 441 390 746 319 1000 264V500H0Z","#aaa")+
+  forest(-5,341,53,20,71,"#555")+
+  forest(784,354,18,14,68,"#606060")+
+  path("M0 329L150 341 443 431 826 331 1000 324V500H0Z","#555")+
+  forest(0,370,12,15,70,"#444")+
+  // Three-point truss lattice beneath the rail.
+  rect(0,362,1000,9,black)+rect(0,371,1000,5,"#eee")+
+  rect(0,376,1000,28,"#171717")+
+  seq(28,i=>path(`M${i*37} 379h34l-17 21Z`,"#777"))+
+  rect(0,403,1000,5,"#cfcfcf")+
+  seq(5,i=>group(`translate(${i*224-60} 408)`,
+    path("M0 0H224V150H193V96C193 3 31 3 31 96V150H0Z",black)+
+    path("M0 5H224V140H211V99C211 -13 31 -13 31 99V140H0Z","#bcbcbc")+
+    path("M0 6H224V12H0Z","#666")+
+    path("M0 6H97L40 28 13 108H0Z","url(#hatch)")))+
+  forest(780,513,17,16,118,"#181818")+
+  line("M0 184Q203 225 301 185Q520 239 706 185Q870 210 1000 181","#333",2)+
+  seq(2,i=>group(`translate(${301+i*405} 0)`,rect(-4,173,8,191,"#292929")+rect(-22,184,44,5,black)+rect(-18,178,5,6,black)+rect(13,178,5,6,black)+line("M-3 205L-20 186M4 205L20 186",black,3)));
+}
+function railcar(){
+  return rect(-88,-26,171,19,black)+
+   [-65,-39,40,66].map(x=>circle(x,-13,13,black)+circle(x,-13,7,"#aaa")+circle(x,-13,4,black)).join("")+
+   path("M-99 -20V-71Q-99 -96 -76 -96H42Q65 -96 77 -78L97 -49 100 -26 93 -18H-92Z",black)+
+   path("M-98 -75Q-97 -94 -74 -94H44Q64 -94 76 -77Z","#efefef")+
+   rect(-76,-102,73,7,black)+rect(-69,-105,36,3,"#777")+
+   path("M-96 -74H71L88 -50H-96Z","#e4e4e4")+
+   seq(7,i=>rect(-92+i*20,-72,15,19,"#242424")+path(`M${-92+i*20} -72h15l-15 10Z`,"#555"))+
+   path("M52 -72H70L83 -53H52Z",black)+
+   path("M-100 -48H96L100 -38V-22H-100Z",black)+
+   path("M-100 -47H96L98 -43H-100Z M-100 -40H77L91 -35H-100Z M-100 -31H90L99 -28H-100Z","#ddd")+
+   rect(-74,-74,21,52,black)+rect(-70,-70,13,22,"#aaa")+rect(-72,-44,17,20,"#888")+
+   rect(-9,-47,28,23,black)+circle(5,-36,9,white)+path("M-1 -36L5 -41 5 -38 12 -38 6 -32 6 -35Z",black)+
+   circle(91,-43,5,white)+rect(85,-21,12,10,black);
+}
+function gallery(){
+  return railing(351,197,298,32,12)+rect(350,229,300,271,"#c7c7c7")+
+   rect(350,229,300,10,"#eee")+rect(350,239,300,11,black)+
+   path("M350 250H650L350 362Z","#777")+
+   rect(350,229,39,271,"#181818")+
+   seq(4,i=>line(`M${390+i*65} 251V500`,"#494949",1.4)+seq(5,j=>circle(400+i*65,263+j*52,2,"#444")+circle(445+i*65,263+j*52,2,"#444")))+
+   line("M390 355H650M390 458H650","#777",1.5)+
+   rect(350,408,300,92,"#333")+rect(390,408,260,7,black)+
+   seq(3,i=>rect(577+i*16,277,9,35,"#222"))+
+   seq(14,i=>rect(353,250+i*18,31,3,"#626262"))+
+   path("M390 500V478L584 415H650V500Z",black);
+}
+
+function lake(){
+  return sky(205,127)+
+   path("M0 183L64 206 142 256 207 232 236 234 323 185 373 206 425 185 463 192 612 139 697 168 807 136 846 150 910 119 981 143 1000 134V435H0Z","#a3a3a3")+
+   path("M0 210L62 234 144 278 265 250 365 277 475 225 534 221 701 249 797 184 995 150 1000 167V424H0Z","#858585")+
+   path("M0 224L152 277 238 300 357 306 470 295 702 263 853 211 1000 176V427H0Z","url(#hatch)")+
+   path("M0 249L136 285 246 339 378 321 424 332 511 319 732 285 845 252 1000 209V415H0Z","#626262")+
+   path("M0 261L162 334 260 365 438 346 700 298 857 286 1000 267V425H0Z","#bfbfbf")+
+   rect(0,385,1000,115,"#e7e7e7")+
+   seq(54,i=>rect((i*219)%1000,395+i*19%105,14+i*17%100,1,"#888"))+
+   forest(330,397,28,14,47,"#444")+
+   path("M296 416L423 383 611 378 850 313 1000 298V412Z","#444")+
+   seq(22,i=>group(`translate(${400+i*32} ${387-i*2})`,rect(0,-22,32,29,"#bbb")+path("M-3 -22L12 -35H24L36 -22Z","#252525")+rect(3,-16,6,9,black)+rect(17,-16,6,9,black)))+
+   group("translate(873 366) scale(.65)",rect(-17,-76,34,99,"#ddd")+path("M-17 -76V23H-6V-76H20L2 -156 -21 -76Z",black)+circle(4,-57,8,black)+line("M4 -62V-57L8 -55",white,2)+path("M-70 20V-9L-38 -30H-15V20Z",white)+path("M-84 -5L-49 -34H-17V-27H-38L-65 -5Z",black))+
+   path("M574 500L807 390 1000 313V500Z","#242424")+
+   forest(810,454,19,11,127,black)+
+   forest(0,518,39,12,73,"#444")+
+   line("M0 360L1000 95",black,5)+line("M0 340L1000 75",black,2);
+}
+function cabin(){
+  return group("rotate(-14.84)",rect(-36,-5,72,10,black)+
+     [-25,25].map(x=>circle(x,-6,8,black)+circle(x,-6,3,white)).join(""))+
+   line("M0 -2V31L-31 55M0 31L31 55",black,9)+
+   path("M-72 60H72L78 105 65 137H-65L-78 105Z",black)+
+   rect(-78,53,156,10,black)+rect(-68,48,136,5,white)+
+   path("M-69 65H69L74 104H-74Z",white)+
+   seq(4,i=>rect(-63+i*33,69,27,31,"#202020")+path(`M${-63+i*33} 69h27v7l-27 21Z`,"#666"))+
+   rect(-78,104,156,10,black)+rect(-70,114,140,6,"#ddd")+
+   rect(-21,64,42,67,black)+rect(-17,69,34,31,"#777")+rect(-17,105,34,21,white)+
+   line("M0 65V132",black,3)+rect(-61,137,122,4,"#888");
+}
+function tower(){
+  return rect(500,20,268,480,"#d6d6d6")+rect(500,20,73,480,"#222")+
+   rect(500,20,268,12,black)+rect(573,20,195,6,white)+
+   path("M573 32H768V62L573 129Z","#777")+
+   rect(580,38,181,62,black)+
+   seq(5,i=>rect(587+34*i,44,29,52,"#888")+path(`M${587+34*i} 96v-52h29Z`,"#444"))+
+   seq(14,i=>rect(513,58+i*32,47,3,"#aaa"))+
+   rect(516,30,4,470,"#888")+rect(554,30,4,470,"#888")+
+   seq(5,i=>line(`M573 ${118+i*88}H768`,"#888",1)+circle(587,132+i*88,2,"#666")+circle(754,132+i*88,2,"#666"))+
+   path("M610 165L670 139 730 165 670 191Z",black)+path("M645 165L670 154 695 165 670 176Z",white)+
+   path("M573 453L768 290V500H573Z","#999")+
+   forest(531,507,16,16,129,black);
+}
+function crane(x,y,k){
+ return group(`translate(${x} ${y}) scale(${k})`,
+  path("M0 0L18 -133H55L95 0H78L49 -76 19 -75 14 0Z","#383838")+
+  line("M5 -14L68 -90M87 -10L12 -82M6 -34H82",black,4)+
+  rect(-12,-159,95,34,black)+rect(-32,-159,42,28,"#666")+rect(53,-179,28,20,"#333")+
+  rect(59,-174,18,10,"#ccc")+path("M25 -158L38 -234 56 -158Z",black)+
+  line("M45 -147L217 -272",black,12)+line("M-24 -159L38 -235 217 -277M37 -232L127 -207M197 -255V-141M209 -263V-141",black,2)+
+  rect(193,-146,20,8,black)+line("M202 -138V-126Q207 -120 211 -130",black,4));
+}
+function harbor(){
+ return sky(681,115)+
+   path("M0 207L90 212 181 187 232 211 343 201 425 229 519 204 599 220 751 197 774 202 901 181 1000 211V350H0Z","#adadad")+
+   seq(38,i=>rect(i*28,236-(i*17)%38,26,100,"#8f8f8f"))+
+   seq(3,i=>group(`translate(${i*65+63} 0)`,path("M-12 285L-6 134H6L12 285Z","#646464")+rect(-7,130,14,7,"#444")+rect(-6,148,12,13,white)))+
+   crane(875,300,.77)+crane(460,300,.69)+crane(307,300,.88)+
+   seq(11,i=>group(`translate(${i*99} ${258+i*7%33})`,rect(0,0,96,60,"#575757")+rect(0,1,95,6,"#ccc")+seq(10,j=>rect(3+j*9,9,4,33,"#777"))))+
+   rect(0,304,1000,17,"#333")+rect(0,321,1000,179,"#c7c7c7")+
+   seq(150,i=>rect(i*137%1000,326+(i*31)%174,8+i*19%84,1+i%3,i%3?"#777":white))+
+   path("M0 420L68 415 169 432 284 416 459 424 560 414 720 424 880 423 975 411 1000 421V500H0Z","#777")+
+   seq(42,i=>path(`M${i*183%1000} ${430+(i*53)%70}l51 -4 42 5 -54 1Z`,i%3?"#444":"#aaa"));
+}
+function tug(){
+ return line("M-94 -46L-23 -113 67 -44M-23 -135V-45M-37 -105H-7",black,3)+
+   path("M-24 -133L-61 -126 -24 -116Z",black)+
+   rect(-65,-91,23,62,black)+rect(-68,-95,29,8,black)+rect(-65,-81,23,10,white)+
+   rect(-48,-65,100,39,white)+rect(-46,-65,96,5,black)+
+   rect(-7,-100,53,37,white)+rect(-13,-103,65,7,black)+
+   seq(3,i=>rect(-3+i*16,-92,13,21,black))+
+   seq(5,i=>circle(-33+17*i,-49,5,black))+
+   rect(68,-60,5,26,black)+rect(61,-61,19,5,black)+
+   path("M-100 -39L25 -37 100 -51 87 -19 68 0H-77L-100 -25Z",black)+
+   path("M-96 -33L28 -31 94 -43 92 -37 28 -26 -94 -28Z",white)+
+   [-69,-20,31].map(x=>circle(x,-25,14,black)+circle(x,-25,7,"#888")+circle(x,-25,4,black)).join("")+
+   rect(-75,-5,143,5,"#555");
+}
+function quay(){
+ return railing(222,185,304,43,9)+rect(221,227,306,273,"#aaa")+
+   rect(221,226,306,12,white)+rect(221,238,306,21,black)+
+   path("M221 255H527L221 363Z","#555")+
+   seq(6,i=>line(`M${222+i*53} 259V500`,"#666",2))+
+   rect(221,373,306,127,"#333")+
+   seq(9,i=>rect(221,380+i*15,306,3,"#222"))+
+   [238,461].map(x=>rect(x,247,44,230,black)+rect(x,247,6,230,"#ddd")+circle(x+26,273,6,"#aaa")+circle(x+26,411,6,"#888")).join("")+
+   [263,454].map(x=>rect(x,206,31,20,black)+rect(x-10,201,51,9,black)).join("")+
+   seq(3,i=>path(`M${318+i*38} 320l19 -20 19 20v15l-19 -20 -19 20Z`,black));
+}
+
+
+// A solid stripe spans the entire width of each vehicle. The cover rises
+// above every part of the vehicle wherever their horizontal extents overlap.
+const reels=[
+ {name:"Alpine express",subject:"railcar",cover:"concrete gallery",scene:viaduct,vehicle:railcar,front:gallery,
+  edges:[350,650],half:100,y:()=>362,actual:1,
+  stops:[[128,290,500,546,735,818,872],
+         [128,185,345,500,616,818,872],
+         [128,185,255,454,616,730,872]]},
+ {name:"High wire",subject:"gondola",cover:"lift tower",scene:lake,vehicle:cabin,front:tower,
+  edges:[500,768],half:78,y:x=>360-.265*x,actual:0,
+  stops:[[110,205,440,635,752,865,890],
+         [110,310,440,680,850,865,890],
+         [110,205,350,582,622,745,890]]},
+ {name:"Harbor tug",subject:"tugboat",cover:"quay wall",scene:harbor,vehicle:tug,front:quay,
+  edges:[221,527],half:100,y:()=>378,actual:2,
+  stops:[[120,186,321,460,620,680,880],
+         [120,186,372,610,753,865,880],
+         [120,186,420,610,620,772,880]]}
+];
+const letters="ABC", pad=n=>String(n).padStart(2,"0");
+const labels=indices=>indices.map(i=>letters[i]).join(" and ");
+// Monotone cubic Hermite interpolation. Harmonic means join consecutive
+// intervals at a shared speed. Integer times land exactly on the knots.
+function position(xs,t){
+  const i=Math.min(5,Math.floor(t)),u=t-i;
+  const slope=j=>{
+    if(j===0||j===6)return 0;
+    const a=xs[j]-xs[j-1],b=xs[j+1]-xs[j];
+    return a*b<=0?0:2*a*b/(a+b);
+  };
+  return xs[i]+(xs[i+1]-xs[i])*u*u*(3-2*u)+u*(1-u)*((1-u)*slope(i)-u*slope(i+1));
+}
+function observe(r,i,t){
+  const x=position(r.stops[i],t),y=r.y(x);
+  const [a,b]=r.edges, lo=x-r.half,hi=x+r.half;
+  const visible=[[lo,Math.min(hi,a)],[Math.max(lo,b),hi]].filter(([l,h])=>h>l);
+  const state=!visible.length?"Hidden":(lo<a&&hi>a)||(lo<b&&hi>b)?"Partial":"In view";
+  const side=hi<=b?"left":"right";
+  const where=x<245?"at the far left":x<440?"left of center":x<560?"near the center":x<755?"right of center":"at the far right";
+  const description=state==="Hidden"?
+   `The ${r.cover} completely hides the ${r.subject}.`:
+   state==="Partial"?`The ${r.subject} projects ${Math.round(visible[0][1]-visible[0][0])} units past the ${side} edge of the ${r.cover} in a 1,000-unit view.`:
+   `The ${r.subject} is ${where}, centered ${(x/10).toFixed(1)} percent across the view.`;
+  return {x,y,visible,state,side,description,key:JSON.stringify(visible)};
+}
+function evaluate(r,t){
+  const views=r.stops.map((_,i)=>observe(r,i,t));
+  const seen=views[r.actual], fits=views.flatMap((v,i)=>v.key===seen.key?[i]:[]);
+  const headline=fits.length===3?"All three fit.":fits.length===2?labels(fits)+" fit.":"Only "+labels(fits)+" fits.";
+  let reason;
+  if(fits.length===3) reason=seen.visible.length?
+   "All three put the "+r.subject+" in exactly the same place. This shot rules nothing out.":
+   "The "+r.cover+" hides the entire "+r.subject+" in every prediction. This shot rules nothing out.";
+  else if(fits.length===2) {
+    const j=views.findIndex(v=>v.key!==seen.key);
+    reason=seen.visible.length?
+      `Both show the ${r.subject} in the same place. ${letters[j]} ${views[j].visible.length?"puts it elsewhere":"hides it completely"}.`:
+      `Both hide the ${r.subject} behind the ${r.cover}. ${letters[j]} leaves it visible.`;
+  } else if(seen.state==="Partial"){
+    const alternatives=views.map((v,i)=>v.key===seen.key?"":letters[i]+(v.visible.length?" shows more.":" hides it entirely.")).filter(Boolean);
+    reason=`Only ${labels(fits)} shows this much of the ${r.subject} on the ${seen.side}. `+alternatives.join(" ");
+  } else {
+    reason=seen.visible.length?
+      `Only ${labels(fits)} puts the ${r.subject} here. The other two predict different positions.`:
+      `Only ${labels(fits)} hides the ${r.subject} completely behind the ${r.cover}.`;
+  }
+  return {views,seen,fits,headline,reason};
+}
+function installArt(){
+  let seed=97;
+  const random=()=>((seed=seed*16807%2147483647)/2147483647);
+  const grain=seq(410,i=>rect(Math.floor(random()*80),Math.floor(random()*80),1+random(),1+random(),i%2?white:black));
+  const registration=[40,960].map(x=>[40,460].map(y=>line(`M${x-11} ${y}h22M${x} ${y-11}v22`,"white",3)).join("")).join("");
+  const art=reels.map((r,i)=>
+    `<g id="land${i}">${r.scene()}</g><g id="object${i}">${r.vehicle()}</g><g id="cover${i}">${r.front()}</g>`).join("");
+  document.body.insertAdjacentHTML("afterbegin",`<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#979797"/><stop offset=".5" stop-color="#eee"/></linearGradient>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5"><path d="M-1 1L1 -1M0 5L5 0M4 6L6 4" stroke="#252525" stroke-width="1.5"/></pattern>
+    <pattern id="grain" patternUnits="userSpaceOnUse" width="80" height="80">${grain}</pattern>
+    ${art}<g id="finish"><rect width="1000" height="500" fill="url(#grain)" opacity=".12"/>${registration}</g>
+   </defs></svg>`);
+}
+let reel=0, mode="opening",time=0,selected=0,shot=null,playing=false,request=null,started=0;
+const current=()=>reels[reel];
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+function moveObject(v){
+  return v.visible.length?`translate(${v.x} ${v.y})`:"translate(-300 0)";
+}
+function picture(v,label){
+  return `<svg viewBox="0 0 1000 500" role="img" aria-label="${label}. ${v.description}" xmlns="http://www.w3.org/2000/svg">${use("land"+reel)}<g class="vehicle" transform="${moveObject(v)}">${use("object"+reel)}</g>${use("cover"+reel)}${use("finish")}</svg>`;
+}
+function announce(message){$("status").textContent=message}
+function panel(id){
+  mode=id;
+  for(const name of ["opening","preview","outcome","reveal"]) $(name).hidden=name!==id;
+}
+function stamp(t){
+  const tenths=Math.floor(t*10+1e-7);
+  return "00:"+pad(Math.floor(tenths/10))+"."+tenths%10;
+}
+function display(v,title){
+  $("stage").innerHTML=picture(v,title);
+  $("frame").textContent=title;
+  $("clock").textContent=stamp(time);
+  $("caption").classList.toggle("proposed",mode==="preview");
+}
+const cells=Array.from({length:7},(_,i)=>{
+  const button=document.createElement("button");
+  button.id="f"+i;
+  button.addEventListener("click",()=>chooseTime(i));
+  $("strip").appendChild(button);
+  return button;
+});
+function markCells(){
+  const locked=mode==="outcome", revealed=mode==="reveal";
+  $("strip").classList.toggle("locked",locked);
+  cells.forEach((cell,i)=>{
+    const exposed=i===0||i===6||i===shot, active=i===Math.floor(time);
+    const name=exposed?"exposure":revealed?"motion":locked?"unexposed":"preview";
+    const mark=exposed?"■":revealed?"·":locked?"–":"+";
+    cell.className="cell"+(exposed?" shot":"")+(active?" active":"");
+    cell.disabled=locked;
+    cell.setAttribute("aria-label",`${pad(i)} seconds, ${name}${active?", displayed":""}`);
+    cell.setAttribute("aria-pressed",String(active));
+    cell.innerHTML=`<span>${pad(i)}</span><span class="mark" aria-hidden="true">${mark}</span>`;
+  });
+}
+function chooseTime(i){
+  if(mode==="outcome")return;
+  if(mode==="reveal"){seek(i);return}
+  time=i;
+  const r=current();
+  if(i===0||i===6){
+    panel("opening");
+    const name=t=>`Frame ${pad(t)} · ${t===0?"First":"Last"} exposure`;
+    const v=observe(r,0,i),other=observe(r,0,6-i);
+    display(v,name(i));
+    $("end").innerHTML=picture(other,name(6-i));
+    $("endLabel").textContent=name(6-i);
+    $("other").setAttribute("aria-label",`Enlarge ${name(6-i)}. ${other.description}`);
+    announce(`${r.name}. ${name(i)}. ${v.description} Choose a frame from 01 to 05.`);
+  }else{
+    panel("preview");
+    $("predictLabel").textContent="Predictions / "+pad(i);
+    $("choices").innerHTML=r.stops.map((_,j)=>{
+      const v=observe(r,j,i);
+      return `<button class="option" id="pick${j}" aria-label="Enlarge prediction ${letters[j]}. ${v.description}"><span><strong>${letters[j]}</strong><span class="mono">${v.state}</span></span><span class="picture">${picture(v,"Prediction "+letters[j])}</span></button>`;
+    }).join("");
+    r.stops.forEach((_,j)=>$("pick"+j).onclick=()=>{enlarge(j);keepStageVisible()});
+    enlarge(selected,true);
+  }
+  markCells();
+}
+function enlarge(j,all=false){
+  selected=j;
+  const title=`Frame ${pad(time)} · Prediction ${letters[j]}`;
+  display(observe(current(),j,time),title);
+  current().stops.forEach((_,k)=>$("pick"+k).setAttribute("aria-pressed",String(j===k)));
+  announce(title+". "+(all?current().stops.map((_,k)=>letters[k]+". "+observe(current(),k,time).description).join(" "):observe(current(),j,time).description));
+}
+function capture(){
+  if(mode!=="preview")return;
+  shot=time;
+  const {views,seen,fits,headline,reason}=evaluate(current(),shot);
+  panel("outcome");
+  display(seen,`Frame ${pad(shot)} · Captured`);
+  markCells();
+  $("taken").textContent="Exposure taken / "+pad(shot);
+  $("result").textContent=headline;
+  $("why").textContent=reason;
+  $("matches").innerHTML=views.map((v,i)=>{
+    const match=fits.includes(i);
+    return `<div class="match${match?"":" miss"}"><b>${letters[i]}</b><span class="picture">${picture(v,"Prediction "+letters[i])}</span><span class="mono">${match?"Matches":"Ruled out"}</span></div>`;
+  }).join("");
+  $("show").focus({preventScroll:true});
+  announce("Captured. "+seen.description+" "+headline+" "+reason);
+}
+
+
+function keepStageVisible(){
+  if($("stage").getBoundingClientRect().top<0)$("stage").scrollIntoView({block:"start"});
+}
+function paintTime(t){
+  const last=Math.floor(time);
+  time=Math.max(0,Math.min(t,6));
+  const r=current(),v=observe(r,r.actual,time);
+  const svg=$("stage").querySelector("svg");
+  svg.querySelector(".vehicle").setAttribute("transform",moveObject(v));
+  const title="Motion "+letters[r.actual]+" · "+(Number.isInteger(time)?"Frame "+pad(time):"Playback");
+  svg.setAttribute("aria-label",title+". "+v.description);
+  $("frame").textContent=title;
+  $("clock").textContent=stamp(time);
+  if(last!==Math.floor(time))markCells();
+  $("back").disabled=time===0;
+  $("forward").disabled=time===6;
+}
+function controls(){
+  $("toggle").textContent=playing?"Pause":time===6?"Replay":"Play";
+  $("playState").textContent=playing?"Playing":time===6?"End of reel":"Paused";
+}
+function stop(){
+  playing=false;
+  if(request!==null)cancelAnimationFrame(request);
+  request=null;
+  controls();
+}
+function tick(now){
+  if(!playing)return;
+  paintTime((now-started)/1000);
+  if(time>=6){
+    stop(); announce("End of reel. "+observe(current(),current().actual,6).description);
+  }else request=requestAnimationFrame(tick);
+}
+function play(){
+  if(playing||mode!=="reveal")return;
+  if(time===6)paintTime(0);
+  started=performance.now()-1000*time;
+  playing=true;
+  controls();
+  request=requestAnimationFrame(tick);
+}
+function pause(){
+  stop();
+  announce($("playState").textContent+" at "+time.toFixed(2)+" seconds. "+observe(current(),current().actual,time).description);
+}
+function seek(t){
+  paintTime(t);
+  pause();
+  keepStageVisible();
+}
+function reveal(){
+  if(mode!=="outcome")return;
+  const r=current();
+  panel("reveal");
+  time=0;
+  display(observe(r,r.actual,0),"Motion "+letters[r.actual]);
+  $("truth").textContent="Motion "+letters[r.actual]+".";
+  const {fits}=evaluate(r,shot);
+  $("recap").textContent=`Your shot at ${pad(shot)} s matched ${fits.length===3?"all three motions":labels(fits)}. Use the strip to inspect any second.`;
+  $("sample").innerHTML=picture(observe(r,r.actual,shot),"Your shot at "+shot+" seconds");
+  markCells();paintTime(0);controls();
+  if(!reduced.matches)play();
+  $("toggle").focus({preventScroll:true});
+  keepStageVisible();
+  announce($("truth").textContent+" "+$("playState").textContent+". "+$("recap").textContent);
+}
+function reset(index){
+  stop();
+  panel("opening");
+  reel=index;shot=null;selected=0;
+  $("number").textContent="Reel "+pad(reel+1)+" / "+pad(reels.length);
+  $("title").textContent=current().name;
+  $("choices").replaceChildren();$("matches").replaceChildren();$("sample").replaceChildren();
+  $("truth").textContent=$("recap").textContent=$("result").textContent=$("why").textContent="";
+  chooseTime(0);
+}
+$("other").onclick=()=>{chooseTime(6-time);keepStageVisible()};
+$("take").onclick=()=>{capture();keepStageVisible()};
+$("show").onclick=reveal;
+$("toggle").onclick=()=>{if(playing)pause();else play();keepStageVisible()};
+$("back").onclick=()=>seek(Math.ceil(time)-1);
+$("forward").onclick=()=>seek(Math.floor(time)+1);
+$("again").onclick=$("retry").onclick=()=>{
+  reset(reel);
+  cells[1].focus({preventScroll:true});
+  keepStageVisible();
+};
+$("next").onclick=()=>reset((reel+1)%reels.length);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)pause()});
+window.addEventListener("pagehide",()=>{if(playing)pause()});
+reduced.addEventListener("change",()=>{if(reduced.matches&&playing)pause()});
+installArt();
+reset(0);
+</script>
+</body>
+</html>
