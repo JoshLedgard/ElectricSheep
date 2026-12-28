@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11110f">
+<title>Hold the Line — A typesetting puzzle</title>
+<style>
+:root {
+  color-scheme: dark;
+  --paper:#11110f;
+  --ink:#faefd7;
+  --stamp:#ff603b;
+  --muted:#c1b9a8;
+  --rule:#716d60;
+  --serif:"Times New Roman",Times,"Liberation Serif",serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:var(--paper);color:var(--ink);font: 16px/1.4 var(--serif)}
+button {color:inherit;background:none;border:0;border-radius:0;cursor:pointer;font:inherit;padding:0;min-width:44px;min-height:44px;touch-action:manipulation}
+button:focus-visible, [tabindex="-1"]:focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+button:active {color:var(--stamp)}
+svg {display:block}
+.sheet {
+  margin:auto;width:min(90%,1540px);
+  min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;
+}
+header, .ticket, h1, .manual, .key, .actions, .press, .result, .tools, .tool, .seal {
+  display:flex;align-items:center;
+}
+header,.manual,.press,.result {justify-content:space-between}
+header {padding:clamp(16px,3vh,36px) 0 clamp(14px,2.2vh,28px);border-bottom:1px solid var(--rule)}
+h1 {margin:0;font-size:clamp(27px,2.7vw,45px);line-height:1;letter-spacing:-.055em;font-weight:normal;gap:.36em}
+h1 i {font-weight:normal}
+.flower {width:1.07em;height:1.07em;color:var(--stamp)}
+.ticket,.key,.tool,.pull,.seal {
+  font:600 12px/1.35 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+}
+.ticket {gap:1em}
+.ticket b {color:var(--stamp);font-size:16px}
+.ticket .slash {color:var(--muted);font-weight:400}
+.ticket .number {display:flex;gap:.62em;align-items:baseline;font-size:14px;letter-spacing:.02em}
+main {display:flex;flex:1;flex-direction:column}
+.work {
+  min-height:clamp(360px,min(38vw,100svh - 300px),630px);
+  display:flex;align-items:center;justify-content:center;
+  flex:1 0 auto;position:relative;margin:clamp(14px,2.4vh,26px) 0;
+}
+#forme {position:absolute;width:100%;height:100%;overflow:visible}
+.reg {position:absolute;width:15px;height:15px;color:var(--rule);pointer-events:none}
+.reg:before,.reg:after {content:"";position:absolute;background:currentColor}
+.reg:before {height:1px;width:100%;top:7px}
+.reg:after {width:1px;height:100%;left:7px}
+.tl {left:0;top:0}.tr {right:0;top:0}.bl {left:0;bottom:0}.br {right:0;bottom:0}
+.type {
+  fill:var(--ink);font:normal 100px var(--serif);letter-spacing:-3.4px;
+  font-kerning:normal;font-variant-ligatures:common-ligatures;
+  text-rendering:geometricPrecision;white-space:pre;
+}
+.type.slant {font-style:italic;letter-spacing:-3px}
+#art {color:var(--stamp);fill:currentColor}
+#measure {visibility:hidden}
+.target {stroke:var(--stamp);stroke-width:1.7;fill:none}
+.baseline {stroke:#b7af99;stroke-width:1;stroke-dasharray:2 3;fill:none}
+.diamond {fill:var(--ink);stroke:var(--paper);stroke-width:1.2}
+.manual {gap:14px;padding:16px 0 9px;border-top:1px solid var(--rule)}
+.manual p {margin:0;font:clamp(15px,1.16vw,19px)/1.45 system-ui,sans-serif;letter-spacing:-.015em}
+.manual strong {font-weight:550}
+.again {color:var(--muted)}
+.key {gap:9px;font-size:11px;letter-spacing:.045em}
+.key svg {flex:none}
+.press {gap:clamp(15px,3vw,58px);padding:6px 0}
+#strip {display:flex;flex-wrap:wrap;align-items:center;min-width:0;row-gap:1px}
+.pair {display:inline-flex;align-items:center;white-space:nowrap}
+.word {font-size:clamp(24px,2.36vw,41px);letter-spacing:-.035em;line-height:1.15}
+.gap {display:grid;place-content:center;width:clamp(44px,3.8vw,64px);height:50px;color:var(--stamp)}
+.gap svg {width:24px;height:38px;overflow:visible}
+.gap[aria-pressed=true] .add,.gap[aria-pressed=false] .cut {display:none}
+.gap .cut {stroke-width:2.35}
+.pull {
+  flex:none;justify-content:center;display:inline-flex;align-items:center;
+  gap:clamp(16px,1.7vw,32px);min-height:58px;padding:10px clamp(22px,2.3vw,42px);
+  color:var(--paper);background:var(--stamp);font-size:14px;letter-spacing:.06em;
+  border-bottom:2px solid var(--paper);box-shadow:0 2px var(--stamp);
+}
+.pull svg {width:23px;height:23px}
+.tool {justify-content:center;gap:8px;letter-spacing:.05em}
+.tool svg {width:17px;height:17px}
+.actions {gap:22px;justify-content:space-between;margin:7px 0 13px}
+.tools {gap:25px;flex:none}
+#feedback {margin:0;font: 16px/1.48 system-ui,sans-serif;color:var(--ink)}
+#feedback b {color:var(--stamp);font-weight:600}
+#feedback:empty {display:none}
+#feedback span {display:inline-block;margin-right:14px}
+.result {border-top:1px solid var(--rule);padding:27px 0 34px;gap:18px;flex-wrap:wrap}
+.seal {color:var(--stamp);gap:8px;letter-spacing:.08em}
+.result h2 {margin:4px 0 0;font:normal clamp(26px,3vw,46px)/1.08 var(--serif);letter-spacing:-.04em}
+.printed .reg {display:none}
+.printed .work {min-height:clamp(400px,min(44vw,100svh - 270px),740px)}
+.visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(hover:hover) {
+  .tool:hover,.gap:hover {color:var(--stamp);background:#2a211b}
+  .gap:hover svg {color:var(--ink)}
+  .pull:hover {background:var(--ink);box-shadow:0 2px var(--ink)}
+}
+@media(max-width:1020px) {
+  .sheet {width:92%}
+  .manual {align-items:flex-start;flex-direction:column;gap:8px}
+  .press {align-items:flex-start;flex-direction:column;gap:14px}
+  .press .pull {align-self:flex-end}
+  .controls {position:relative}
+  .actions {flex-direction:row-reverse;align-items:flex-start;justify-content:flex-end;min-height:44px;margin:-57px 200px 22px 0;gap:15px}
+  .work {min-height:clamp(350px,56vw,520px)}
+}
+@media(max-width:760px) {
+  .sheet {width:91%}
+  header {padding:19px 0 15px}
+  .ticket {font-size:10px;gap:7px}
+  .ticket .number,.ticket b {font-size:12px}
+  .ticket .number {gap:.42em}
+  .work {min-height:clamp(220px,65vw,405px);margin:15px 0}
+  .printed .work {min-height:clamp(265px,72vw,465px)}
+  .reg {transform:scale(.74)}
+  .manual {padding:15px 0 8px;gap:10px}
+  .manual p {font-size:15px}
+  .key {font-size:10px;letter-spacing:.025em;gap:6px}
+  .again {display:block;font-size:14px}
+  .word {font-size:23px}
+  .press {display:block;padding:4px 0 0}
+  .gap {height:46px}
+  .press .pull {position:absolute;right:0;bottom:16px}
+  .pull {min-height:49px;font-size:12px;gap:12px;padding:8px 17px}
+  .pull svg {width:20px;height:20px}
+  .actions {margin:0;padding:9px 0 18px;display:block}
+  .tools {min-height:47px;gap:18px}
+  .tool {font-size:11px;gap:5px}
+  #feedback {font-size:15px;margin:0 0 10px}
+  .result {padding:20px 0 24px}
+}
+@media(max-width:370px) {
+  h1 {font-size:24px}
+  .ticket {flex-direction:column;gap:1px;align-items:flex-end}
+  .tools {gap:11px}
+  .tool {font-size:10px}
+  .pull {padding:7px 11px;gap:7px}
+  .word {font-size:21px}
+  .manual p {font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .settle {animation:settle .18s ease-out}
+  .printed #forme {animation:pull .45s ease-out}
+  @keyframes settle {from {transform:translateY(-5px);opacity:.65}}
+  @keyframes pull {from {opacity:.8;transform:translateY(12px)}to {opacity:1;transform:none}}
+}
+@media(prefers-contrast:more) {
+  :root {--ink:#fff;--rule:#bdb8ac;--stamp:#ff805e}
+  .baseline {stroke:white}
+}
+@media(forced-colors:active) {
+  .type,.diamond {fill:CanvasText}
+  .baseline,.target {stroke:CanvasText}
+  .pull,button {border:1px solid ButtonText}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1><svg aria-hidden="true" viewBox="-24 -24 48 48" class="flower">
+      <defs><path id="petal" d="M0-3 Q-9-18 0-23 Q9-18 0-3Z" fill="currentColor"/></defs>
+      <use href="#petal"/><use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(60)"/>
+      <use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(150)"/>
+      <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(210)"/><use href="#petal" transform="rotate(240)"/>
+      <use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(300)"/><use href="#petal" transform="rotate(330)"/>
+    </svg><span>Hold <i>the</i> Line</span></h1>
+    <div class="ticket">Broadside <span class="number"><b id="folio">01</b><span class="slash">/</span>03</span></div>
+  </header>
+  <main>
+    <section class="work" aria-label="Typesetting sheet">
+      <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+      <svg id="forme" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 410" role="img" aria-label="Typeset lines">
+        <defs>
+          <pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5">
+            <path d="M-1 1L1-1 M0 5L5 0 M4 6L6 4" stroke="#a8a38f" stroke-opacity=".38" stroke-width=".75"/>
+          </pattern>
+          <path id="spark" d="M0-20C1-4 3-2 14 0C3 2 1 4 0 20C-1 4-3 2-14 0C-3-2-1-4 0-20Z"/>
+        </defs>
+        <g id="art" aria-hidden="true"></g>
+        <g id="ghosts"></g><g id="setting"></g>
+        <g id="measure" aria-hidden="true"></g>
+      </svg>
+    </section>
+    <div class="controls" id="controls">
+      <div class="manual">
+        <p id="how"><strong>Tap between words to start a new line.</strong> <span class="again">Tap again to join.</span></p>
+        <div class="key" id="goal">
+          <svg aria-hidden="true" width="36" height="18" viewBox="0 0 36 18">
+            <path d="M0 14H32" class="baseline"/><path d="M13 14l4-4 4 4-4 4z" fill="var(--ink)"/>
+            <path d="M26 2H32V16H26" class="target"/>
+          </svg>Fit each <span class="visually-hidden">line end</span><span aria-hidden="true">◆</span> to its <span style="color:var(--stamp)">red mark</span>
+        </div>
+      </div>
+      <div class="press">
+        <div id="strip" role="group" aria-label="Word gaps" aria-describedby="how goal"></div>
+        <button id="proof" class="pull" aria-label="Pull proof">Pull proof
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1V16M5 9L12 16 19 9M2 17V21H22V17"/></svg>
+        </button>
+      </div>
+      <div class="actions">
+        <p id="feedback" role="status" aria-atomic="true"></p>
+        <div class="tools">
+          <button class="tool" id="hint" aria-label="Hint"><svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M7 14C7 11 3.8 11 3.8 6.8A6.2 6.2 0 1 1 16.2 6.8C16.2 11 13 11 13 14ZM7 16.5H13M8.5 19H11.5"/></svg>Hint</button>
+          <button class="tool" id="reset" aria-label="Reset"><svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 8A7.3 7.3 0 1 1 4 14M2.5 2V8H8"/></svg>Reset</button>
+        </div>
+      </div>
+    </div>
+    <section class="result" id="result" hidden>
+      <div>
+        <div class="seal"><span aria-hidden="true">✦</span> <span id="stamp"></span></div>
+        <h2 tabindex="-1" id="success"></h2>
+      </div>
+      <button id="next" class="pull"><span></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12H22M14 4L22 12 14 20"/></svg></button>
+    </section>
+    <div class="visually-hidden" id="announce" role="status" aria-atomic="true"></div>
+  </main>
+</div>
+<script>
+'use strict';
+// Counts are word positions. Only the measuring pass and hints use the model breaks.
+const editions = [
+  {sentence:'The moon spills silver across the quiet sea.',
+    start:[2,3,5], model:[2,4,6], left:[0,92,210,58], italic:[1,3]},
+  {sentence:'A small wind lifts the corners of the afternoon.',
+    start:[3,5,7], model:[2,3,6,8], left:[212,309,0,80,155], italic:[1,2,4]},
+  {sentence:'At dawn the sun threads a needle through every blade of grass.',
+    start:[3,5,8,9], model:[2,5,7,8,10], left:[18,0,234,308,123,32], italic:[0,2,3,5]}
+];
+const $ = id => document.getElementById(id);
+const svgNS = 'http://www.w3.org/2000/svg';
+const portrait = window.matchMedia('(max-width:760px) and (orientation:portrait)');
+let step, narrowMoon;
+const baseline = i => 74 + step*i;
+const number = i => String(i+1).padStart(2,'0');
+let stage, edition, words, breaks, printed, lastLines;
+function node(parent, tag, attributes) {
+  const el = document.createElementNS(svgNS,tag);
+  for (const [name,value] of Object.entries(attributes)) el.setAttribute(name,value);
+  parent.append(el);
+  return el;
+}
+function linesFor(cuts) {
+  const lines = [];
+  let start = 0;
+  for (let end=1;end<=words.length;end++) {
+    if (cuts.has(end) || end===words.length) {
+      lines.push({text:words.slice(start,end).join(' '),end});
+      start=end;
+    }
+  }
+  return lines;
+}
+function typeset(parent,lines) {
+  return lines.map(({text,end},i) => {
+    const x = (narrowMoon ? [0,75,110,18] : edition.left)[i] ?? 0;
+    const y = baseline(i);
+    const italic = edition.italic.includes(i);
+    const el = node(parent,'text',{x,y,class:'type'+(italic?' slant':'')});
+    el.textContent=text;
+    if (parent===$('setting') && lastLines[i] && lastLines[i]!==text && !printed) {
+      el.classList.add('settle');
+    }
+    return {el,x,y,text,end};
+  });
+}
+function measure(line) {
+  // Read the final pen position. Some engines omit tracking from getComputedTextLength().
+  const last=line.el.getNumberOfChars()-1;
+  line.right=line.el.getEndPositionOfChar(last).x;
+  line.width=line.right-line.x;
+  line.tolerance=Math.min(7,Math.max(3,line.width*.014));
+}
+function compare(lines,targets) {
+  return Array.from({length:Math.max(lines.length,targets.length)},(_,i)=>{
+    const line=lines[i], target=targets[i];
+    if (!line) return 'missing';
+    if (!target) return 'extra';
+    const delta=line.right-target.right;
+    if (Math.abs(delta)<=target.tolerance) return 'fits';
+    return delta<0?'too short':'too long';
+  });
+}
+function guides(lines,targets) {
+  const g=$('ghosts');
+  for (const [i,t] of targets.entries()) {
+    const {x,y,width,right:r,tolerance:w}=t;
+    node(g,'rect',{x,y:y-68,width,height:86,fill:'url(#hatch)'});
+    node(g,'path',{class:'baseline',d:`M${x} ${y+19}H${Math.max(r,lines[i]?.right||0)}`});
+    node(g,'path',{class:'target',d:`M${r-9} ${y-69}h9v89h-9`});
+    node(g,'path',{fill:'var(--stamp)',d:`M${r-w} ${y+16}h${2*w}v6h${-2*w}Z`});
+  }
+  for (const line of lines) {
+    node(g,'path',{class:'diamond',d:`M${line.right} ${line.y+12}l6 7-6 7-6-7Z`});
+  }
+}
+
+// Printer's ornaments are drawn in the same units as the lines. Keep clear of long settings.
+function ornaments(rights,rows) {
+  const g=$('art');
+  const part=(d,attrs={})=>node(g,'path',{d,...attrs});
+  const stroke=(d,w=1,attrs={})=>part(d,{fill:'none',stroke:'currentColor','stroke-width':w,...attrs});
+  const star=(x,y,s=1)=>node(g,'use',{href:'#spark',transform:`translate(${x} ${y}) scale(${s})`});
+  if (stage===0) {
+    const x=narrowMoon?456:Math.max(575,rights[1]+104,rights[0]+126);
+    if (narrowMoon || x<=Math.max(665,rights[2])) {
+      const start=g.childElementCount;
+      // Slender engraved crescent, with the far half of the orbit behind it.
+      const t=`translate(${x} 92) rotate(-31)`;
+      const orbit={transform:t,'stroke-width':.85,stroke:'currentColor',fill:'none'};
+      node(g,'ellipse',{cx:0,cy:0,rx:98,ry:22,...orbit});
+      node(g,'ellipse',{cx:0,cy:0,rx:108,ry:29,...orbit,opacity:'.6'});
+      node(g,'circle',{cx:x,cy:92,r:62,fill:'var(--paper)'});
+      part('M19-59A62 62 0 1 0 54 30A57 57 0 0 1 19-59Z',{transform:`translate(${x} 92)`});
+      for(let i=1;i<=7;i++) {
+        stroke('M19-59A62 62 0 0 0 -55 29',.85,{stroke:'var(--paper)',transform:`translate(${x+2.9*i} 92) rotate(${-i*3})`});
+      }
+      stroke('M-98 0A98 22 0 0 0 98 0',2.8,{transform:t,stroke:'var(--paper)'});
+      stroke('M-98 0A98 22 0 0 0 98 0',1,{transform:t});
+      star(x-108,39,.85);star(x-84,19,.32);star(x+61,157,.64);star(x+19,68,.5);
+      if(narrowMoon) {
+        const moon=node(g,'g',{transform:'translate(0 -173)'});
+        moon.append(...Array.from(g.children).slice(start,-1));
+      }
+    }
+    const sea=node(g,'g',{transform:narrowMoon?'translate(2 '+(rows*step-190)+')':'translate(0 0)'});
+    for(let i=0;i<9;i++){
+      sea.append(stroke(`M-1 ${251+i*4} q20 -13 40 0t40 0t40 0t40 0`,1.35-i*.085));
+    }
+    sea.append(star(80,226,.87),star(99,211,.31));
+  }
+  if (stage===1) {
+    for (let i=0;i<9;i++) {
+      stroke(`M7 ${169-i*5} C102 ${175-i*3} 153 ${69-i*6} 106 ${48-i*3} Q63 ${32-i} 51 81`,1.2);
+    }
+    part('M118 162Q145 92 234 113Q204 178 118 162Z');
+    stroke('M104 177Q146 137 233 113',1.7,{stroke:'var(--paper)'});
+    for (let i=0;i<6;i++) {
+      stroke(`M${142+i*12} ${149-i*5}l${23-i} ${14-i}`,1,{stroke:'var(--paper)'});
+    }
+    star(166,81,.8);star(184,56,.34);
+    if (rights[3]<415) {
+      for (let i=0;i<5;i++) stroke(`M435 ${379-i*7}Q507 ${383-i*7} 585 ${321+i*5}`,1.2);
+    }
+  }
+  if (stage===2) {
+    if(rights[0]<411) {
+      part('M470 82a54 54 0 0 1 108 0Z');
+      for(let i=0;i<23;i++) {
+        const a=i*Math.PI/22;
+        const r=i%2?71:80;
+        stroke(`M${524+60*Math.cos(a)} ${82-60*Math.sin(a)}L${524+r*Math.cos(a)} ${82-r*Math.sin(a)}`,1.5);
+      }
+      for(let i=0;i<5;i++)stroke(`M443 ${81-i*5}h162`,1+i*.26,{stroke:'var(--paper)'});
+      stroke('M423 85h201');
+    }
+    for(let i=0;i<11;i++) {
+      const x=84+i*6, a=(i-5)*21;
+      part(`M${x} 391q${a*.18} -67 ${a} ${-172+Math.abs(a*.86)}Q${x+4} 328 ${x} 391Z`);
+    }
+    star(57,262,.68);star(190,227,.37);
+    if(rights[5]<460) {
+      for(let i=0;i<6;i++)stroke(`M470 ${568+i*4}q38 ${-52+i} 132 ${-55+5*i}`,1.1);
+    }
+  }
+  if(printed && !narrowMoon) {
+    const y=rows*step+26;
+    const mid=stage===2?325:stage===1?300:335;
+    stroke(`M${mid-98} ${y}h75m46 0h75`);
+    star(mid,y,.88);
+    star(mid-21,y,.26);star(mid+21,y,.26);
+  }
+}
+function compose() {
+  const svg=$('forme');
+  narrowMoon=stage===0 && portrait.matches;
+  step=narrowMoon?112:100;
+  for(const layer of ['measure','ghosts','setting','art']) $(layer).replaceChildren();
+  const targets=typeset($('measure'),linesFor(new Set(edition.model)));
+  const lines=typeset($('setting'),linesFor(breaks));
+  [...targets,...lines].forEach(measure);
+  $('measure').replaceChildren();
+  const status=compare(lines,targets);
+  const rows=status.length;
+  const rights=status.map((_,i)=>Math.max(lines[i]?.right||0,targets[i]?.right||0));
+  if(!printed) guides(lines,targets);
+  ornaments(rights,rows);
+  const bounds=$('setting').getBBox();
+  const art=$('art').getBBox();
+  const right=Math.max(narrowMoon?555:[674,601,637][stage],...rights,bounds.x+bounds.width,art.x+art.width);
+  const left=Math.min(0,bounds.x,art.x);
+  const top=Math.min(-9,art.y-6);
+  const bottom=Math.max(rows*step+10,art.y+art.height+10);
+  const pad=12;
+  svg.setAttribute('viewBox',`${left-pad} ${top} ${right-left+pad*2} ${bottom-top}`);
+  svg.setAttribute('aria-label',printed?edition.sentence:status.map((s,i)=>
+    `Line ${i+1}: ${lines[i]?.text||''} (${s})`).join('. '));
+  lastLines=lines.map(l=>l.text);
+  return {lines,targets,status};
+}
+function setup(index) {
+  stage=index;
+  edition=editions[index];
+  words=edition.sentence.split(' ');
+  breaks=new Set(edition.start);
+  printed=false;
+  lastLines=[];
+  document.body.classList.remove('printed');
+  $('folio').textContent=number(stage);
+  $('controls').hidden=false;
+  $('result').hidden=true;
+  $('feedback').replaceChildren();
+  $('strip').replaceChildren();
+  words.forEach((word,i)=>{
+    const pair=document.createElement('span');
+    pair.className='pair';
+    const label=document.createElement('span');
+    label.className='word';
+    label.textContent=word;
+    pair.append(label);
+    const pos=i+1;
+    if(pos<words.length) {
+      const button=document.createElement('button');
+      button.className='gap';
+      button.setAttribute('aria-label',`Break after ${word} before ${words[pos]}`);
+      button.setAttribute('aria-pressed',String(breaks.has(pos)));
+      button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 38" stroke="currentColor" fill="none" stroke-width="1.6"><g class="add"><path d="M12 1v9M12 28v9" stroke-dasharray="2 2"/><path d="M7 19h10m-5-5v10"/></g><path class="cut" d="M20 10v12H4m7-7-7 7 7 7"/></svg>';
+      button.addEventListener('click',()=>{
+        if(breaks.has(pos)) breaks.delete(pos);
+        else breaks.add(pos);
+        button.setAttribute('aria-pressed',String(breaks.has(pos)));
+        $('feedback').replaceChildren();
+        const {lines,status}=compose();
+        $('announce').textContent=lines.map((l,j)=>`Line ${j+1}: ${l.text}, ${status[j]}.`).join(' ')+
+          (lines.length<status.length?` Missing ${status.length-lines.length}.`:'');
+      });
+      pair.append(button);
+    }
+    $('strip').append(pair);
+  });
+  compose();
+  $('announce').textContent=`Broadside ${stage+1} of 3. ${edition.sentence} ${edition.left.length} lines to fit.`;
+}
+function hint() {
+  const {lines,targets,status}=compose();
+  const i=status.findIndex(s=>s!=='fits');
+  let tip;
+  if(i<0) tip='All the lines fit. Pull the proof.';
+  else {
+    // Fix the earliest split that differs, one tap at a time.
+    const j=targets.findIndex((t,k)=>t.end!==lines[k]?.end);
+    const actual=lines[j]?.end??words.length;
+    const ideal=targets[j]?.end??words.length;
+    const pos=Math.min(actual,ideal);
+    tip=`${actual<ideal?'Join':'Split'} “${words[pos-1]}” and “${words[pos]}” on line ${j+1}. ${actual<ideal?'Remove the break.':'Add a break.'}`;
+  }
+  $('feedback').textContent=tip;
+}
+function proof() {
+  const {status}=compose();
+  if(status.some(s=>s!=='fits')) {
+    const notes=document.createDocumentFragment();
+    status.forEach((state,i)=>{
+      if(state==='fits')return;
+      const item=document.createElement('span');
+      const num=document.createElement('b');
+      num.textContent='Line '+(i+1);
+      item.append(num,' '+state+'. ');
+      notes.append(item);
+    });
+    $('feedback').replaceChildren(notes);
+    return;
+  }
+  printed=true;
+  const final=stage===editions.length-1;
+  $('controls').hidden=true;
+  $('result').hidden=false;
+  $('stamp').textContent='Proof '+number(stage)+' pulled';
+  $('success').textContent=final?'All three broadsides in print.':'Every line holds.';
+  const action=final?'Play again':'Next broadside';
+  $('next').setAttribute('aria-label',action);
+  $('next').querySelector('span').textContent=action;
+  document.body.classList.add('printed');
+  compose();
+  $('success').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+$('hint').addEventListener('click',hint);
+$('proof').addEventListener('click',proof);
+$('reset').addEventListener('click',()=>{
+  setup(stage);
+  $('feedback').textContent='Opening breaks restored.';
+});
+$('next').addEventListener('click',()=>{
+  setup((stage+1)%editions.length);
+  $('strip').querySelector('button').focus({preventScroll:true});
+  window.scrollTo(0,0);
+});
+setup(0);
+window.addEventListener('resize',()=>compose());
+if(document.fonts)document.fonts.ready.then(()=>compose());
+</script>
+</body>
+</html>
