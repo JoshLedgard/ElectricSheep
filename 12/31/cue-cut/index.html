@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6bf50">
+<title>Cue Cut — Silent motion script desk</title>
+<style>
+:root{--ink:#281822;--paper:#fff4d8;--gold:#f6bf50;--red:#ff7355;--blue:#7cc9ef;--edge:clamp(15px,4vw,70px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--gold);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.095;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23211820' filter='url(%23n)' opacity='1' d='M0 0h180v180H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+button,select,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button,select{min-height:44px;font-weight:750}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 15px;background:none;border:0;border-radius:6px}
+button svg,select svg{width:20px;height:20px;flex-shrink:0}
+button:disabled{cursor:default;opacity:.35}
+button:not(:disabled):active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #1746b6;outline-offset:3px}
+.transport :focus-visible,.dark:focus-visible{outline-color:var(--paper);box-shadow:0 0 0 6px var(--ink)}
+.shell{width:min(1216px,100% - var(--edge)*2);margin:auto;padding-bottom:30px}
+header,nav,.transport,.toolrow,.preset,.steps,.strip,.clock{display:flex;align-items:center}
+header,.toolrow{justify-content:space-between}
+header{height:clamp(78px,7vw,96px);gap:15px}
+.brand{display:flex;gap:15px;align-items:center}
+h1,h2,p{margin:0}
+h1 svg{display:block;width:clamp(156px,15vw,205px);height:auto}
+.kicker{font-weight:850;font-size:12px;line-height:1.14;text-transform:uppercase;letter-spacing:1.6px;border-left:2px solid;padding-left:16px}
+nav{gap:12px;font-size:15px}
+.dark{background:var(--ink);color:var(--paper);padding:0 19px}
+.theatre{background:var(--ink);border:3px solid var(--ink);border-radius:9px;overflow:hidden}
+#stage{display:block;width:100%;aspect-ratio:1200/370;background:#f67553}
+.transport{color:var(--paper);gap:18px;padding:7px 23px 8px 15px;min-height:74px;font-size:16px}
+#play{padding:0;gap:10px;font-size:17px;width:112px;flex:none;justify-content:flex-start}
+#rewind{padding:0;width:44px;flex:none;margin:0 -8px}
+#play .disc{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--ink);flex:none}
+#play svg{width:22px;height:22px}
+.clock,.time{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:750}
+.clock{gap:6px;font-size:17px}
+.total{color:#d1bfc0;font-size:14px;font-weight:500}
+.timeline{flex:auto;height:56px;position:relative;margin-left:8px}
+.scale{position:absolute;left:9px;right:9px;top:0;bottom:0;pointer-events:none}
+.track{position:absolute;left:0;right:0;top:33px;height:4px;background:#806d73;border-radius:4px}
+#elapsed{width:0;height:100%;background:var(--paper);border-radius:inherit}
+.ticks{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:space-between}
+.ticks i{width:1px;height:4px;background:#ac9292}
+.ticks i:nth-child(5n+1){height:8px;background:var(--paper)}
+.bird{--tone:var(--gold)}
+.cup{--tone:var(--red)}
+.flag{--tone:var(--blue)}
+.mark{position:absolute;height:3px;background:var(--tone);border-radius:6px}
+.mark:before{content:"";position:absolute;top:-3px;left:-4px;border-radius:50%;width:9px;height:9px;background:var(--tone)}
+.mark.bird{top:4px}.mark.cup{top:13px}.mark.flag{top:22px}
+#scrub{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;border-radius:2px;touch-action:pan-y}
+#scrub::-webkit-slider-runnable-track{height:4px;background:none}
+#scrub::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--paper);box-shadow:0 0 0 2px var(--ink);width:18px;height:18px;border-radius:50%;margin-top:0}
+#scrub::-moz-range-thumb{background:var(--paper);border:2px solid var(--ink);width:16px;height:16px;border-radius:50%;transform:translateY(7px)}
+.toolrow{gap:16px;margin:13px 0 14px}
+#hint{font-size:clamp(16px,1.45vw,19px);font-weight:550;line-height:1.3;display:flex;align-items:center;gap:12px}
+#hint svg{width:32px;height:33px;flex:none}
+#hint strong{font-weight:850;border-bottom:2px solid}
+.preset{gap:11px;position:relative}
+.preset label{font-size:14px;font-weight:750}
+select{appearance:none;-webkit-appearance:none;background:transparent;border:2px solid var(--ink);border-radius:6px;padding:0 36px 0 13px;font-size:15px}
+.preset svg{position:absolute;right:12px;pointer-events:none;width:15px;height:12px}
+.desk{display:grid;grid-template-columns:minmax(0,1.84fr) minmax(300px,1fr);gap:clamp(25px,4vw,60px)}
+.script{display:grid;gap:9px}
+.strip{position:relative;gap:17px;padding:10px 15px 10px 21px;min-height:70px;isolation:isolate}
+.strip:before,.strip:after{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);clip-path:polygon(.4% 1%,33% 0,68% 1.5%,100% 0,99.7% 37%,100% 98%,76% 99.5%,16% 98%,0 100%,.35% 65%,0 28%)}
+.strip:before{background:#ac6629;transform:translate(1px,3px)}
+.strip:nth-child(2):after{transform:scaleX(-1)}
+.badge{width:50px;height:46px;flex:none;color:var(--tone)}
+.name,.note h2{font-family:Impact,"Avenir Next Condensed","Arial Narrow","Helvetica Neue",sans-serif;letter-spacing:-.03em;font-size:clamp(25px,2.35vw,34px);font-weight:900;line-height:1.1}
+.dots{flex:1;background:radial-gradient(circle,#28182288 1px,transparent 1.6px) left bottom/8px 4px repeat-x;height:19px}
+.steps{gap:4px}
+.steps button{width:46px;height:46px;padding:0;border:2px solid var(--ink);border-radius:50%}
+.steps button svg{width:18px;height:18px}
+.time{min-width:98px;text-align:center;font-size:24px;letter-spacing:-.65px}
+.unit{font-size:.7em;margin-left:3px}
+.note{padding:7px 0 0}
+.note h2{display:flex;align-items:center;gap:9px;margin-bottom:14px;font-size:29px;letter-spacing:-.02em}
+.note h2:after{content:"";height:3px;flex:auto;background:var(--ink);margin-left:6px;clip-path:polygon(0 10%,100% 0,99% 80%,41% 100%,0 90%)}
+.note h2 svg{width:30px;height:30px}
+.note p{font-size:clamp(16px,1.43vw,19px);line-height:1.42;max-width:39ch}
+.note p+p{margin-top:10px}
+#inspect{font-size:15px;padding:0 4px;gap:7px;text-decoration:underline;text-underline-offset:4px}
+#message{font-size:14px;font-weight:bold}
+@media(min-width:961px) and (max-height:850px){
+.shell{max-width:clamp(980px,calc(324vh - 1390px),1216px);padding-bottom:14px}
+header{height:76px}
+h1 svg{width:168px}
+.transport{min-height:64px;padding-block:4px}
+.toolrow{margin:8px 0}
+.strip{min-height:62px;padding-block:7px}
+.script{gap:7px}
+.note{padding-top:0}
+.note h2{margin-bottom:6px}
+.note p{font-size:16px;line-height:1.32}
+.note p+p{margin-top:6px}
+}
+@media(hover:hover){
+button:not(:disabled):hover,select:hover{background:#fff4d84d}
+.dark:not(:disabled):hover{background:#523144}
+#play:not(:disabled):hover{background:none;color:var(--gold)}
+#play:hover .disc{background:var(--paper)}
+.steps button:not(:disabled):hover{background:var(--tone)}
+}
+@media(max-width:960px){
+.desk{gap:25px;grid-template-columns:minmax(0,1.65fr) minmax(252px,1fr)}
+.strip{padding:9px 13px;gap:9px}
+.time{min-width:78px;font-size:21px}
+.kicker{font-size:10px}
+.badge{width:43px}
+.transport{gap:10px}
+}
+@media(max-width:780px){
+.desk{grid-template-columns:1fr;gap:18px}
+.kicker{display:none}
+.toolrow{margin:11px 0}
+.strip{gap:13px}
+.note p{max-width:none}
+#stage{aspect-ratio:1000/398}
+nav{gap:4px}
+.preset label{position:absolute;clip-path:inset(50%)}
+#hint svg{width:22px}
+}
+@media(max-width:580px){
+:root{--edge:12px}
+header{height:72px;gap:6px}
+h1 svg{width:clamp(100px,31vw,150px)}
+nav{font-size:13px;gap:6px}
+nav button{padding:0 6px;gap:5px}
+nav button svg{width:17px;height:17px}
+.dark{padding:0 10px}
+.theatre{border-width:2px;border-radius:6px}
+#stage{aspect-ratio:900/472}
+.transport{padding:4px 10px;min-height:66px;gap:9px}
+#play{width:44px}
+#rewind{margin:0 -6px}
+#playText{position:absolute;clip-path:inset(50%)}
+.timeline{margin:0}
+.clock{flex-direction:column;gap:0;align-items:flex-start;font-size:15px}
+.total{font-size:12px}
+.total span{display:none}
+.toolrow{gap:8px;margin:12px 0}
+#hint{font-size:15px;gap:6px}
+#hint svg{display:none}
+select{font-size:14px;padding:0 24px 0 8px}
+.preset svg{right:7px;width:12px}
+.strip{padding:9px 8px;gap:6px}
+.badge{width:36px;height:38px}
+.name{font-size:clamp(20px,5.6vw,25px);letter-spacing:-.04em}
+.time{min-width:64px;font-size:19px}
+.unit{margin-left:1px}
+.steps{gap:1px}
+.steps button{height:44px;width:44px}
+.steps button svg{width:16px}
+.script{gap:7px}
+.strip{min-height:62px}
+.note{padding:0 3px}
+.note h2{font-size:25px;margin-bottom:9px}
+.note p+p{margin-top:5px}
+}
+@media(max-width:374px){
+nav button{min-width:44px;padding:0 3px}
+nav button svg,.badge{display:none}
+.dark{padding:0 5px}
+.time{min-width:59px}
+.strip{gap:3px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<path id="minus" d="M2 10H18" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>
+<g id="plus"><use href="#minus"/><use href="#minus" transform="rotate(90 10 10)"/></g>
+<path id="star" d="M0 -24 Q2 -4 17 -2 L23 0 Q3 2 1 15 L0 23 Q-3 3 -19 1 L-23 0 Q-2 -3 0 -24Z"/>
+<path id="burst" d="M-4 -13L1 -27 6 -13 18 -22 14 -7 27 -7 16 3 26 11 11 11 12 25 2 15 -6 27 -8 12 -22 19 -16 6 -28 3 -15 -4 -24 -16 -9 -12 -11 -25Z"/>
+<path id="spot" fill="currentColor" d="M48 24C47 41 35 46 22 45S1 34 2 21Q4 2 25 1C42 1 48 12 48 24"/>
+</defs></svg>
+<main class="shell">
+<header>
+<div class="brand">
+<h1 aria-label="Cue Cut">
+<svg viewBox="0 0 220 65" aria-hidden="true">
+<g transform="translate(1 6) rotate(-2 96 27)" fill="currentColor">
+<path id="c" d="M32 22L19 23V14Q19 10 16 10T13 14V42Q13 46 16 46T19 42V32L32 31V42Q32 56 16 56Q0 56 0 41V15Q0 0 16 0Q32 0 32 15Z"/>
+<path id="u" d="M35 1H48V42Q48 46 51 46T54 42V1L67 0V42Q67 56 51 56T35 42Z"/>
+<path d="M70 1H97V12H83V22H95V32H83V44H97V55L70 56Z"/>
+<use href="#c" x="107"/><use href="#u" x="107"/>
+<path d="M176 1H209V13H199L200 55H186V13H176Z"/>
+</g>
+<use href="#burst" fill="#e7432c" transform="translate(207 43) scale(.46)"/>
+</svg>
+</h1>
+<div class="kicker">Motion<br>script desk</div>
+</div>
+<nav aria-label="Script actions">
+<button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17"/></svg>Reset</button>
+<button id="export" class="dark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2V15M7 10L12 15 17 10M3 15V21H21V15"/></svg>Export cue sheet</button>
+</nav>
+</header>
+<section class="theatre" aria-label="Rehearsal stage">
+<svg id="stage" viewBox="0 0 1200 370" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="artTitle artDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="artTitle">A paper bird, a rolling cup and a star flag</title>
+<desc id="artDesc">A black paper bird holds a blue dot above a striped cup on a coral vaudeville stage.</desc>
+<defs>
+<pattern id="screen" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><circle cx="2" cy="2" r="1.45" fill="#852035"/></pattern>
+<pattern id="lightScreen" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2" cy="2" r="1.15" fill="#ffefb5"/></pattern>
+<pattern id="pin" width="8" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="8" height="14" fill="#fff0bc"/><rect width="8" height="7" fill="#c03b37"/></pattern>
+<g id="wheel">
+<circle r="18" fill="#271820"/><circle r="11" fill="#ec9141"/><circle r="7" fill="#341c27"/>
+<path d="M-11 0H11M0 -10V10" stroke="#eeb54c" stroke-width="3"/><circle r="4" fill="#ffedb4"/>
+</g>
+<g id="rivet">
+<circle r="10" fill="#1f1520"/><circle r="7" fill="#f3a331"/><circle r="3.5" cx="-1" cy="-1" fill="#ffe8a3"/><path d="M-4 4L4 -3" stroke="#422435" stroke-width="2"/>
+</g>
+<g id="dotArt">
+<path fill="#20172a" d="M19 1C19 12 11 20 0 20C-11 20 -20 12 -20 -1S-11 -20 0 -20Q19 -19 19 1"/>
+<path fill="#1663db" d="M16 0Q15 17 0 17C-10 17 -17 10 -17 0Q-16 -17 0 -17Q16 -16 16 0"/>
+<path fill="#123688" d="M-15 6Q2 18 16 -3Q16 16 0 17Q-11 16 -15 6"/>
+<ellipse fill="#fff7dc" cx="-6" cy="-7" rx="5.3" ry="3.2" transform="rotate(-34 -6 -7)"/>
+</g>
+</defs>
+<!-- Painted backcloth -->
+<path fill="#f67150" d="M0 -65H1200V430H0Z"/>
+<path fill="#ee5843" d="M0 -10H283L168 126L235 80L97 237L160 213L104 319H0ZM938 -60H1200V307L909 307L972 263L907 283L1162 55L1025 105L1118 -45Z"/>
+<path fill="url(#screen)" opacity=".45" d="M0 -50H369L202 60L265 33L17 244ZM745 302L1200 136V317H707Z"/>
+<path fill="#ffca58" d="M202 304Q238 242 289 174L268 188L442 -59L825 -68L751 -2L785 -13L627 239L672 207L608 307Z"/>
+<path fill="#ffda72" d="M264 290L305 229L286 242L424 46L396 97L493 -56H763L680 40L701 21L539 269L551 247L519 298Z"/>
+<path fill="#ffdf84" d="M221 248L422 -17L332 111L349 89ZM619 293L767 62L675 226L680 210ZM279 217L364 100L350 126ZM687 166L789 18L756 73Z"/>
+<path fill="url(#lightScreen)" d="M107 284L245 173L209 215L387 101L262 289ZM437 -9H786L518 75L571 31Z"/>
+<path fill="#f0543d" d="M117 293L383 234L298 262L457 239L345 271L543 258L472 276L679 278L601 287L178 327Z"/>
+<path id="paint" fill="#862638" opacity=".43"/>
+<g fill="#fff0bc">
+<use href="#star" transform="translate(210 116) scale(.84) rotate(-8)"/>
+<use href="#star" transform="translate(241 96) scale(.32)"/>
+<use href="#star" transform="translate(638 74) scale(1.08) rotate(10)"/>
+<use href="#star" transform="translate(670 108) scale(.44)"/>
+<use href="#star" transform="translate(946 211) scale(.6) rotate(12)"/>
+<path d="M265 223l42 -39 -31 44ZM300 237l28 -35 -16 36ZM770 11l10 25 1 -29ZM803 19l-9 25 18 -18Z"/>
+</g>
+<g fill="#3b1d2a">
+<use href="#star" transform="translate(349 210) scale(.64)"/>
+<use href="#star" transform="translate(588 39) scale(.42)"/>
+<use href="#star" transform="translate(973 84) scale(.8) rotate(6)"/>
+<use href="#star" transform="translate(178 251) scale(.58) rotate(-5)"/>
+<path d="M890 58l13 -24 6 5ZM902 64l30 -14 -2 7Z"/>
+</g>
+<!-- Floor boards and printed scuffs -->
+<path fill="#7c2631" d="M0 289L509 286L1200 289V430H0Z"/>
+<path fill="#f2a344" d="M0 292L1200 291V430H0Z"/>
+<path fill="#dc6335" d="M0 305L447 300L186 307L1089 305L1200 301V313L899 310L1148 315L706 312L282 314L352 311L0 318ZM0 359L281 349L166 358L649 354L620 357L1200 348V430H0Z"/>
+<path d="M18 332L364 326L286 329L1122 327L1083 331L465 334L606 336L111 337ZM281 370L386 342L453 341L431 343L347 345L256 370ZM819 344L939 345L834 347L871 374L863 374Z" fill="#8e3330"/>
+<path d="M0 358L269 346L227 358L510 352L322 363L380 360L143 374H0ZM721 367L978 353L1040 369L1200 360V422H0V391Z" fill="url(#screen)" opacity=".58"/>
+<path fill="#ffda74" d="M103 301L623 296L304 302ZM713 318L1130 314L1030 319ZM421 349L784 344L621 349ZM120 381L515 374L384 381Z"/>
+<path id="floorMarks" fill="#662336" opacity=".58"/>
+<!-- The pennant is behind the playing area. -->
+<g transform="translate(734 0)">
+<ellipse cy="305" rx="53" ry="5" fill="#852c31"/>
+<path fill="#261821" d="M-7 60H6L8 291H-8Z"/>
+<path fill="url(#pin)" d="M-3 56H3L4 285H-4Z"/>
+<path fill="#281822" d="M-11 48L-1 30L12 48L4 58H-6ZM-8 269H9L14 291L30 295L32 305H-33L-29 294L-14 291Z"/>
+<path fill="#ffd253" d="M-6 47L-1 36L6 47L0 54ZM-8 286H8L13 294H-13ZM-23 297H21L25 300H-25Z"/>
+<g id="cloth" transform="translate(4 70)">
+<path fill="#291a2a" d="M-4 -4Q44 9 93 0T214 4L189 57L213 111Q179 100 112 111Q61 123 -3 108Z"/>
+<path fill="#17459a" d="M0 1Q45 14 99 4T207 8L183 56L204 105Q151 99 102 109Q47 118 0 104Z"/>
+<path fill="#1963cf" d="M6 7Q53 18 111 7Q154 0 202 11L178 57L195 96Q174 88 128 95Q73 105 6 91Z"/>
+<path fill="#ffce52" d="M0 2L12 6L12 106L0 104ZM21 91Q71 104 117 92L141 91Q77 110 21 99Z"/>
+<path fill="url(#lightScreen)" opacity=".64" d="M17 12L82 17L19 50ZM134 87L176 53L192 94Z"/>
+<path fill="#fff1b8" d="M92 14L104 40L147 33L116 57L134 85L98 69L65 91L74 62L40 47L80 44Z"/>
+</g>
+<g id="fold">
+<path fill="#26192b" d="M2 67L24 72L17 100L28 138L20 174L6 181Z"/>
+<path fill="#1751ba" d="M5 70L20 75L13 102L23 138L16 172L8 170Z"/>
+<path stroke="#ffc453" stroke-width="5" d="M2 119L21 117"/>
+</g>
+</g>
+<g id="flagRays" fill="#fff3cc">
+<path d="M943 65L968 41L977 49ZM960 98L997 87L995 100ZM956 146L986 158L977 166ZM943 184L972 198L963 205Z"/>
+</g>
+<!-- Bird coordinates are relative to the point of the beak. -->
+<g id="bird" fill="#211722">
+<path id="string" d="M-128 -240V-26" stroke="#38202a" stroke-width="2.3"/>
+<path d="M-138 -22Q-141 -43 -129 -44Q-117 -45 -117 -24" fill="none" stroke="#251624" stroke-width="4"/>
+<g id="tail">
+<path d="M-169 -9L-272 -46L-254 -19L-278 -14L-249 0L-267 13L-158 9Z"/>
+<path fill="#fff1c0" d="M-257 -36L-227 -22L-246 -28L-232 -16L-244 -22ZM-248 -12L-198 0L-231 -4Z"/>
+<path d="M-255 9L-204 2L-237 11Z" fill="#86324a"/>
+</g>
+<path d="M-166 30L-167 52L-183 62M-167 52L-167 64M-138 31L-137 50L-149 61M-137 50L-133 64" stroke="#251821" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-213 -6Q-177 -33 -128 -30L-95 -36Q-95 -66 -65 -69Q-39 -70 -30 -41L-40 -10Q-52 1 -71 0Q-96 47 -143 46Q-184 45 -213 -6Z"/>
+<path d="M-92 -51L-112 -70L-87 -63L-88 -82L-70 -65Z"/>
+<path fill="#fff2c9" d="M-129 38Q-88 13 -98 -24Q-85 -6 -72 -6L-86 3L-82 5Q-102 35 -129 38Z"/>
+<path fill="#813045" d="M-193 10Q-160 40 -130 33L-144 41Q-174 40 -193 10"/>
+<path fill="#f9ab34" stroke="#231723" stroke-width="3.5" stroke-linejoin="round" d="M-38 -42L0 0L-51 -15Z"/>
+<path fill="#e75331" d="M-48 -16L-40 -27L-8 -5Z"/>
+<path d="M-45 -29L-5 -3L-47 -24Z"/>
+<circle cx="-58" cy="-41" r="18.5" fill="#fff3cc"/>
+<circle cx="-52" cy="-38" r="10"/>
+<circle cx="-48" cy="-42" r="3.3" fill="#fff9dd"/>
+<path fill="#f36a45" d="M-72 -17Q-66 -30 -56 -22Q-55 -11 -72 -17"/>
+<g id="wing" transform="translate(-128 -7)">
+<path d="M17 6Q27 -18 2 -35L-100 -95Q-116 -80 -88 -56L-119 -67Q-126 -51 -92 -30L-122 -34Q-122 -15 -84 -7L-100 -2Q-92 14 -47 16Q2 28 17 6Z" stroke="#291723" stroke-width="3"/>
+<path fill="#fae5a9" d="M-100 -83L-35 -36L-82 -64ZM-110 -55L-55 -23L-95 -42ZM-108 -25L-62 -10L-92 -15Z"/>
+<path fill="#673046" d="M-68 -16L-12 -5L-51 1L-32 5L-84 2Z"/>
+<path fill="#fff1c7" d="M-95 1Q-24 25 11 10Q-18 34 -95 1Z"/>
+</g>
+<use href="#rivet" x="-128" y="-7"/>
+<g fill="#fff2cd"><path d="M-296 -18L-363 -30L-312 -25ZM-288 -4L-339 -5L-319 -10ZM-289 10L-361 23L-310 10Z"/></g>
+</g>
+<g id="dropRays" fill="#281822"><path d="M-28 -4L-54 -13L-55 -5ZM-29 8L-49 13L-44 19ZM27 -6L51 -18L54 -10ZM29 5L56 6L49 13Z"/></g>
+<!-- Cup back, captured dot and cup front are separate printing layers. -->
+<g id="cupBack">
+<ellipse cy="331" rx="113" ry="7" fill="#752532"/>
+<path fill="#251824" d="M57 249C148 201 142 305 63 304L55 286C115 288 116 242 65 270Z"/>
+<path fill="#ffedb3" d="M66 249C137 218 137 299 67 300L66 292C125 288 119 234 66 261Z"/>
+<path fill="#241723" d="M-84 236C-86 208 80 209 83 235L71 260H-70Z"/>
+<ellipse cy="236" rx="79" ry="16.5" fill="#ffedbc"/>
+<ellipse cy="237" rx="73" ry="12.5" fill="#381b29"/>
+<ellipse cy="239" rx="58" ry="7.5" fill="#1e1520"/>
+</g>
+<g id="caughtDot"><use href="#dotArt"/></g>
+<g id="cupFront">
+<use id="wheel1" href="#wheel" x="-41" y="314"/>
+<use id="wheel2" href="#wheel" x="41" y="314"/>
+<path d="M-62 298L60 297L64 312L-62 315Z" fill="#24161e"/>
+<path d="M-58 307L58 305L59 310L-59 311Z" fill="#f8ab39"/>
+<path fill="#281822" d="M-84 235Q-69 257 83 235Q75 292 37 304Q0 311 -41 304Q-73 291 -84 235Z"/>
+<path fill="#ffedbc" d="M-77 246Q6 262 76 244Q70 286 36 300Q-3 307 -40 300Q-68 287 -77 246Z"/>
+<path fill="#e44531" d="M-74 248L-56 251L-39 300Q-55 292 -60 284ZM-39 253L-20 254L-13 303L-27 302ZM-1 254L20 253L13 303L-2 303ZM39 252L58 249L37 299L25 302ZM70 246L76 244Q71 269 53 288Z"/>
+<path fill="url(#screen)" d="M-74 258Q-46 299 34 297L30 302Q-57 316 -74 258"/>
+<path fill="#281822" d="M-84 234Q-72 261 83 235L81 248Q19 270 -81 248Z"/>
+<path fill="#ffeabd" d="M-79 239Q-53 262 79 239L77 245Q16 264 -77 245Z"/>
+<use href="#rivet" transform="translate(0 278) scale(1.52)"/>
+<g id="speed" stroke="#321626" stroke-width="3" stroke-linecap="round"><path d="M132 265L183 261M125 280H162M111 296L179 297"/></g>
+</g>
+<g id="freeDot"><use href="#dotArt"/></g>
+<g id="impact" fill="#fff4ce"><path d="M-22 -12L-46 -30L-40 -35ZM-30 0L-65 -7L-62 -15ZM-17 -24L-25 -56L-16 -54ZM23 -16L44 -39L50 -31ZM30 -2L62 -12L60 -3Z"/></g>
+<!-- Asymmetric velvet wings -->
+<g id="leftCurtain"><g id="leftCurtainArt">
+<path fill="#281822" d="M-3 -65H342Q263 34 173 46Q175 130 75 215Q122 263 132 356Q115 368 81 357Q59 377 25 363L-8 389Z"/>
+<path fill="#822337" d="M0 -65H317Q259 20 148 41L163 45Q132 150 55 210Q86 247 111 352L77 343L60 358L14 348L0 350Z"/>
+<path fill="#b42d38" d="M7 -62H158Q129 60 59 119Q102 72 111 26Q57 109 0 116ZM89 -55H268Q178 7 129 7ZM50 227Q80 285 77 320L42 285L45 319L19 251Z"/>
+<path fill="#321829" d="M0 143Q60 120 122 40Q91 124 28 175Q78 146 122 101Q82 173 14 197L0 193ZM0 225Q26 235 35 322L13 284L0 320ZM125 -42H300Q186 32 87 42L221 -20L161 -9Z"/>
+<path fill="url(#screen)" d="M0 50L111 -10L4 104ZM26 255L42 264L95 353L52 327Z"/>
+<path d="M-1 197Q46 206 77 225L85 206Q44 188 -1 185Z" fill="#211522"/>
+<path d="M0 190Q72 194 96 225L101 251" fill="none" stroke="#ffb739" stroke-width="7"/>
+<path fill="#281822" d="M87 242L110 239L128 277L96 286Z"/>
+<path fill="#ffc34a" d="M92 245L107 243L122 274L115 275L106 261L111 277L100 280Z"/>
+<circle cx="98" cy="238" r="9" fill="#f49b38" stroke="#291720" stroke-width="3"/>
+<path fill="none" stroke="#ffcb56" stroke-width="5" d="M326 -57Q230 53 115 44"/>
+</g>
+</g>
+<g id="rightCurtain"><use href="#leftCurtainArt"/></g>
+</svg>
+<div class="transport">
+<button id="play" aria-label="Play"><span class="disc"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M5 2L20 11L5 20Z"/></svg></span><span id="playText">Play</span></button>
+<button id="rewind" aria-label="Go to start" title="Go to start"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 3H5V17H2ZM17 3V17L6 10Z"/></svg></button>
+<div class="clock"><span id="clock">0.00</span><span class="total"><span>/ </span>5.00 s</span></div>
+<div class="timeline">
+<div class="scale" aria-hidden="true">
+<div class="mark bird" id="birdMark"></div><div class="mark cup" id="cupMark"></div><div class="mark flag" id="flagMark"></div>
+<div class="track"><div id="elapsed"></div></div>
+<div class="ticks" id="ticks"></div>
+</div>
+<input id="scrub" type="range" min="0" max="5" step="0.01" value="0" aria-label="Scrub scene" aria-valuetext="0.00 of 5.00 seconds">
+</div>
+</div>
+</section>
+<div class="toolrow">
+<p id="hint"><svg viewBox="0 0 36 33" aria-hidden="true"><path fill="currentColor" d="M5 1Q4 19 24 18L20 9L35 19L19 32L23 23Q-2 24 2 2Z"/></svg><span id="instruction">Move <strong>Cup slides</strong> earlier to catch the dot.</span></p>
+<div class="preset"><label for="preset">Preset</label>
+<select id="preset">
+<option value="near">Near miss</option>
+<option value="catch">Clean catch</option>
+<option value="early">Early reveal</option>
+<option value="late">Long pause</option>
+<option value="custom" disabled>Custom</option>
+</select>
+<svg viewBox="0 0 16 10" aria-hidden="true"><path d="M1 1L8 8L15 1" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+</div>
+</div>
+<div class="desk">
+<section class="script" aria-label="Stage directions">
+<div class="strip bird" role="group" aria-labelledby="birdLabel">
+<svg class="badge" viewBox="0 0 50 46" aria-hidden="true"><use href="#spot"/><path fill="#281822" d="M3 21L15 22Q8 16 10 7L26 17Q32 5 39 16L46 21L38 20Q33 37 16 29L8 33L11 27Z"/><circle cx="34" cy="16" r="2" fill="#fff4d8"/><circle cx="41" cy="28" r="3.5" fill="#281822"/></svg>
+<h2 class="name" id="birdLabel">Bird drops</h2><span class="dots"></span>
+<div class="steps">
+<button aria-label="Bird drops earlier" data-change="-1" aria-describedby="dropAt"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#minus"/></svg></button>
+<span class="time" id="dropAt"><span id="birdTime">1.00</span><span class="unit">s</span></span>
+<button aria-label="Bird drops later" data-change="1" aria-describedby="dropAt"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#plus"/></svg></button>
+</div>
+</div>
+<div class="strip cup" role="group" aria-labelledby="cupLabel">
+<svg class="badge" viewBox="0 0 50 46" aria-hidden="true"><use href="#spot"/><path fill="#281822" d="M9 15Q26 11 37 15Q36 34 23 34Q11 34 9 15"/><path d="M35 18C46 12 44 28 32 26M15 35H32" stroke="#281822" stroke-width="3" fill="none"/><path fill="#fff4d8" d="M12 16Q19 13 34 16Q19 19 12 16"/></svg>
+<h2 class="name" id="cupLabel">Cup slides</h2><span class="dots"></span>
+<div class="steps">
+<button aria-label="Cup slides earlier" data-change="-1" aria-describedby="slideAt"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#minus"/></svg></button>
+<span class="time" id="slideAt"><span id="cupTime">0.90</span><span class="unit">s</span></span>
+<button aria-label="Cup slides later" data-change="1" aria-describedby="slideAt"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#plus"/></svg></button>
+</div>
+</div>
+<div class="strip flag" role="group" aria-labelledby="flagLabel">
+<svg class="badge" viewBox="0 0 50 46" aria-hidden="true"><use href="#spot"/><path fill="#281822" d="M14 9H17V12Q24 8 31 12Q35 14 41 11L37 18L40 25Q34 27 29 24Q24 21 17 25V38H14Z"/><use href="#star" transform="translate(26 17) scale(.23)" fill="#fff4d8"/></svg>
+<h2 class="name" id="flagLabel">Flag opens</h2><span class="dots"></span>
+<div class="steps">
+<button aria-label="Flag opens earlier" data-change="-1" aria-describedby="flagAt"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#minus"/></svg></button>
+<span class="time" id="flagAt"><span id="flagTime">2.10</span><span class="unit">s</span></span>
+<button aria-label="Flag opens later" data-change="1" aria-describedby="flagAt"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#plus"/></svg></button>
+</div>
+</div>
+</section>
+<aside class="note" aria-labelledby="noteLabel">
+<h2 id="noteLabel"><svg viewBox="-28 -28 56 56" aria-hidden="true"><use href="#burst" fill="#281822"/><use href="#star" transform="scale(.49)" fill="#f6bf50"/></svg>Cue note</h2>
+<div id="note" role="status" aria-atomic="true"><p id="result"></p><p id="reveal"></p></div>
+<button id="inspect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22M6 10H14M10 6V14"/></svg>Inspect rim crossing</button>
+<div id="message" role="status"></div>
+</aside>
+</div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => (x = clamp(x), x*x*(3-2*x));
+const seconds = n => (n / 100).toFixed(2) + ' s';
+const pose = (id, value) => $(id).setAttribute('transform', value);
+const show = (id, visible) => $(id).style.display = visible ? '' : 'none';
+const place = (id, x, y, extra='') => pose(id, 'translate('+x+' '+y+') '+extra);
+
+// A fixed, sparse spray of ink. No noise is resampled during playback.
+function printTexture(){
+  let seed = 231;
+  function rand(){seed = (seed * 16807) % 2147483647; return seed/2147483647}
+  let flecks='', scuffs='';
+  for(let i=0; i<1700; i++){
+    const x = Math.floor(rand()*1200), y = Math.floor(rand()*350)-60;
+    const w = (rand()**4*3+.4).toFixed(1);
+    flecks += 'M'+x+' '+y+'l'+w+' -1v1.6z';
+  }
+  for(let i=0;i<260;i++){
+    scuffs += 'M'+Math.floor(rand()*1200)+' '+Math.floor(292+rand()*126)+'l'+Math.floor(3+rand()**4*35)+' -1v1.3z';
+  }
+  $('paint').setAttribute('d',flecks);
+  $('floorMarks').setAttribute('d',scuffs);
+  for(let i=0;i<=25;i++) $('ticks').append(document.createElement('i'));
+}
+printTexture();
+function frameStage(){
+  const mobile=window.matchMedia('(max-width:580px)').matches;
+  const small=window.matchMedia('(max-width:780px)').matches;
+  const edge=mobile?150:small?100:0;
+  $('stage').setAttribute('viewBox',mobile?'150 -51 900 472':small?'100 -14 1000 398':'0 0 1200 370');
+  const size=mobile?.59:small?.78:1;
+  pose('leftCurtain','translate('+edge+' 0) scale('+size+' 1)');
+  pose('rightCurtain','translate('+(1200-edge)+' -5) scale('+(-size)+' 1.06)');
+}
+frameStage();
+window.addEventListener('resize', frameStage);
+
+// All times are centiseconds. A frame is a function of the script and one
+// timestamp, including during a rewind or a change to an earlier direction.
+const END=500, RIM=73, FALL=60, FLOOR=80, SLIDE=120, OPEN=40;
+const presets={
+  near: [100,90,210],
+  catch: [140,30,220],
+  early: [70,150,30],
+  late: [200,190,410]
+};
+const names=['bird','cup','flag'];
+const limits=[360,380,450];
+const birdX = t => 535+64*Math.sin((t-100)*Math.PI/200);
+const cupX = (t, start) => 805-270*ease((t-start)/SLIDE);
+function measure(times){
+  const [drop,slide,flag]=times;
+  const cross=drop+FALL;
+  const x=birdX(drop);
+  const offset=x-cupX(cross,slide);
+  const hit=Math.abs(offset)<=RIM;
+  const landing=drop+(hit?FALL:FLOOR);
+  // Invert the monotone slide for the first instant the left rim arrives.
+  let a=slide, b=slide+SLIDE;
+  for(let i=0;i<32;i++){
+    const mid=(a+b)/2;
+    if(cupX(mid,slide)-RIM>x) a=mid;
+    else b=mid;
+  }
+  return {drop,slide,flag,cross,x,offset,hit,landing,arrival:b,gap:flag-landing};
+}
+function describe(m){
+  const lag=m.arrival-m.cross;
+  const amount=Math.abs(lag)<.5?'under 0.01 s':seconds(Math.abs(lag));
+  const where=Math.abs(m.offset)<18?'near the center':m.offset<0?'on the left':'on the right';
+  const heading=m.hit?'Catch at '+seconds(m.landing)+'.':'Miss at '+seconds(m.cross)+'.';
+  const action=m.hit?
+    'The rim arrives '+amount+' early. The dot lands '+where+' and rides in the cup.':
+    'The cup arrives '+amount+' late. The dot lands on the floor at '+seconds(m.landing)+'.';
+  const gap=seconds(Math.abs(m.gap));
+  let flag;
+  if(m.gap<0) flag='The flag opens '+gap+' before landing, spoiling the reveal.';
+  else if(m.gap===0) flag='The flag opens right on landing, punctuating the '+(m.hit?'catch.':'miss.');
+  else if(m.gap<=50) flag='The flag opens '+gap+' after landing, punctuating the '+(m.hit?'catch.':'miss.');
+  else flag='The flag opens '+gap+' after landing. It reads as a late flourish.';
+  return {heading,action,flag};
+}
+function sheet(m){
+  const words=describe(m);
+  const lines=[
+    'CUE CUT  /  Stage directions',
+    'Silent rehearsal  |  5.00 s  |  Times from the start',
+    '',
+    'CUES IN PERFORMANCE ORDER'
+  ];
+  names.map((name,i)=>({label:$(name+'Label').textContent, time:m[name==='bird'?'drop':name==='cup'?'slide':'flag'],i}))
+    .sort((a,b)=>a.time-b.time||a.i-b.i)
+    .forEach(cue=>lines.push(seconds(cue.time)+'   '+cue.label));
+  lines.push('','CUE NOTE',
+    'Rim crossing: '+seconds(m.cross)+'   '+(m.hit?'HIT (catch)':'MISS'),
+    'Cup reaches the drop line: '+seconds(m.arrival),
+    'Landing: '+seconds(m.landing)+'   '+(m.hit?'inside the cup':'on the floor'),
+    words.heading+' '+words.action,words.flag,'');
+  return lines.join('\n');
+}
+let times, motion, position=0, playing=false, origin=0, request=0;
+
+function frameAt(t,m){
+  const since=t-m.drop, after=t-m.landing;
+  const bx=birdX(t), lift=ease(since/50);
+  const beak=118-lift*(18+5*Math.sin(since/36));
+  const wingAngle=-6+10*Math.sin((t-10)/20)-9*lift;
+  const cx=cupX(t,m.slide);
+  let x=m.x, y=138;
+  const held=since<0, inside=m.hit && after>=0;
+  if(held) x=bx;
+  else if(after<0) y+=99*(since/FALL)**2;
+  else if(inside){
+    // The contact point moves with the cup. The dot settles into its bowl.
+    x=cx+m.offset*(1-.50*ease(after/24));
+    y=237+8*ease(after/12);
+  }else{
+    const u=clamp(after/34), v=clamp((after-34)/18);
+    x-=113*(1-(1-clamp(after/60))**2);
+    y=314-4*(23*u*(1-u)+6*v*(1-v));
+  }
+  return {bx,beak,wingAngle,cx,x,y,held,inside,opening:ease((t-m.flag)/OPEN)};
+}
+function accent(id,dt,duration,x,y){
+  const progress=dt/duration;
+  show(id,progress>=0 && progress<1);
+  if(progress>=0 && progress<1){
+    place(id,x,y,'scale('+(.65+progress*.9)+')');
+    $(id).setAttribute('opacity',1-ease(progress));
+  }
+}
+function render(t){
+  position=t;
+  const m=motion, f=frameAt(t,m);
+  place('bird',f.bx,f.beak);
+  pose('wing','translate(-128 -7) rotate('+f.wingAngle+')');
+  pose('tail','rotate('+(-f.wingAngle*.65)+' -175 1)');
+  place('cupBack',f.cx,0);
+  place('cupFront',f.cx,0);
+  const spin=(f.cx-805)*180/(18*Math.PI);
+  pose('wheel1','rotate('+spin+' -41 314)');
+  pose('wheel2','rotate('+spin+' 41 314)');
+  $('speed').setAttribute('opacity',Math.sin(Math.PI*clamp((t-m.slide)/SLIDE)));
+  show('freeDot',!f.inside);
+  show('caughtDot',f.inside);
+  place(f.inside?'caughtDot':'freeDot',f.x,f.y);
+  accent('dropRays',t-m.drop,30,m.x,138);
+  accent('impact',t-m.landing,36,f.inside?f.cx+m.offset:m.x,m.hit?237:314);
+  const p=f.opening;
+  show('cloth',p>0);
+  show('fold',p<1);
+  $('fold').setAttribute('opacity',1-ease(p*3));
+  const flutter=2.6*p*Math.sin((t-m.flag)/18);
+  pose('cloth','translate(4 70) skewY('+flutter+') scale('+(p*(1+.1*Math.sin(Math.PI*p)))+' 1)');
+  $('flagRays').setAttribute('opacity',Math.sin(Math.PI*clamp((t-m.flag-24)/48)));
+  const stamp=(t/100).toFixed(2);
+  $('clock').textContent=stamp;
+  $('elapsed').style.width=t/END*100+'%';
+  $('scrub').value=stamp;
+  $('scrub').setAttribute('aria-valuetext',stamp+' of 5.00 seconds');
+  let state=f.held?'The bird carries the blue dot.':f.inside?'The cup holds the dot.':
+    t>=m.landing?'The dot has fallen to the floor.':t>=m.cross?'The dot has missed the cup.':'The dot is falling.';
+  state+=t<m.slide?' The cup waits.':t<m.slide+SLIDE?' The cup is sliding left.':' The cup has stopped.';
+  $('artDesc').textContent=state+(p===0?' The flag is furled.':p===1?' The flag is open.':' The flag is opening.');
+}
+function playLabel(){
+  const label=playing?'Pause':position===END?'Replay':'Play';
+  $('playText').textContent=label;
+  $('play').setAttribute('aria-label',label);
+  $('playIcon').setAttribute('d',playing?'M5 3H9V19H5ZM13 3H17V19H13Z':'M5 2L20 11L5 20Z');
+}
+function stop(){
+  playing=false;
+  cancelAnimationFrame(request);
+  playLabel();
+}
+function tick(now){
+  if(!playing) return;
+  render(Math.min(END,Math.max(0,Math.round((now-origin)/10))));
+  if(position===END) stop();
+  else request=requestAnimationFrame(tick);
+}
+$('play').addEventListener('click',()=>{
+  if(playing){stop();return}
+  if(position===END) render(0);
+  origin=performance.now()-position*10;
+  playing=true;
+  playLabel();
+  request=requestAnimationFrame(tick);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()});
+$('scrub').addEventListener('pointerdown',stop);
+function seekTo(t){
+  stop();
+  render(t);
+  playLabel();
+}
+$('rewind').addEventListener('click',()=>seekTo(0));
+$('inspect').addEventListener('click',()=>{
+  seekTo(motion.cross);
+  if(window.matchMedia('(max-width:780px)').matches){
+    $('stage').scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+});
+$('scrub').addEventListener('input',event=>seekTo(Math.round(Number(event.target.value)*100)));
+
+const strips=[...document.querySelectorAll('.strip')];
+function revise(){
+  stop();
+  motion=measure(times);
+  const words=describe(motion);
+  const emphasis=document.createElement('strong');
+  emphasis.textContent=words.heading;
+  $('result').replaceChildren(emphasis,' '+words.action);
+  $('reveal').textContent=words.flag;
+  $('message').textContent='';
+  const chosen=Object.keys(presets).find(k=>times.every((n,i)=>n===presets[k][i]));
+  $('preset').value=chosen||'custom';
+  $('instruction').innerHTML=!motion.hit?
+    (cupX(motion.cross,0)-RIM<=motion.x?
+    'Move <strong>Cup slides</strong> earlier to catch the dot.':
+    'Move <strong>Bird drops</strong> later to give the cup time.'):
+    motion.gap<0?'Move <strong>Flag opens</strong> later to hold the reveal.':
+    motion.gap>50 || motion.flag===limits[2]?'Move <strong>Flag opens</strong> earlier to shorten the pause.':
+    'Move <strong>Flag opens</strong> later to let the moment linger.';
+  names.forEach((name,i)=>{
+    const n=times[i], mark=$(name+'Mark');
+    $(name+'Time').textContent=(n/100).toFixed(2);
+    mark.style.left=n/END*100+'%';
+    mark.style.width=[motion.landing-motion.drop,SLIDE,OPEN][i]/END*100+'%';
+    strips[i].querySelectorAll('button').forEach(button=>{
+      button.disabled=Number(button.dataset.change)<0?n===0:n===limits[i];
+    });
+  });
+  render(position);
+  playLabel();
+}
+function loadPreset(key){
+  times=[...presets[key]];
+  position=0;
+  revise();
+}
+strips.forEach((strip,i)=>{
+  strip.querySelectorAll('button').forEach(button=>{
+    button.addEventListener('click',()=>{
+      times[i]=Math.min(limits[i],Math.max(0,times[i]+10*Number(button.dataset.change)));
+      revise();
+    });
+  });
+});
+$('reset').addEventListener('click',()=>loadPreset('near'));
+$('preset').addEventListener('change',event=>loadPreset(event.target.value));
+$('export').addEventListener('click',()=>{
+  const blob=new Blob([sheet(motion)],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='cue-cut.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  $('message').textContent='Cue sheet prepared · cue-cut.txt';
+});
+loadPreset('near');
+</script>
+</body>
+</html>
