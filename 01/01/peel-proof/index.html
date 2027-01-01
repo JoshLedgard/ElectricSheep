@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peel Proof — 01.01.2027</title>
+<style>
+:root{--paper:#f4f2eb;--ink:#191917;--muted:#60605b;--rule:#b7b6ae;--orange:#ff4c1b;--lilac:#cfbefd;--acid:#d6ff59;--gutter:clamp(26px,3.1vw,70px);--rail:clamp(295px,23vw,370px);--gap:clamp(58px,6vw,140px)}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{color:inherit;font:inherit;min-height:44px;border-radius:0;scroll-margin-block:8px}
+button{padding:0;cursor:pointer;background:none;border:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button:disabled{opacity:.48;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #4d3dca;outline-offset:4px}
+button svg,.small svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.75;fill:none;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.stamp{position:absolute;top:calc(var(--gutter) - 4px);left:var(--gutter);display:flex;align-items:center;gap:10px}
+.stamp svg{width:34px;height:36px}
+h1{margin:0;font-size:clamp(23px,1.85vw,32px);letter-spacing:-.065em;line-height:1;font-weight:750}
+.mono{font:600 12px/1.3 "SFMono-Regular",Consolas,"Liberation Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.edition{position:absolute;bottom:var(--gutter);left:var(--gutter);line-height:1.65;color:var(--muted);font-size:11px}
+.edition time{display:block;color:var(--ink)}
+main{display:grid;align-items:center;justify-content:center;grid-template-columns:minmax(0,max-content) var(--rail);gap:var(--gap);min-height:100vh;min-height:100svh;padding:38px var(--gutter) 38px calc(var(--gutter) + clamp(176px,13vw,220px))}
+.art{width:min(calc((100svh - 76px) * 5 / 7),calc(100vw - var(--rail) - var(--gap) - 2 * var(--gutter) - clamp(180px,14vw,280px)));aspect-ratio:5/7;margin:0;position:relative}
+.sheet,.sheet img,.guide,.lift{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sheet{overflow:hidden;background:#ff4a16;box-shadow:0 2px 3px #231a0d13,0 10px 22px #231a0d0b}
+.mark{position:absolute;width:20px;height:20px;pointer-events:none;background:linear-gradient(var(--ink),var(--ink)) left bottom/13px 1px no-repeat,linear-gradient(var(--ink),var(--ink)) right top/1px 13px no-repeat}
+.tl{top:-19px;left:-19px}
+.tr{top:-19px;right:-19px;transform:scaleX(-1)}
+.bl{bottom:-19px;left:-19px;transform:scaleY(-1)}
+.br{bottom:-19px;right:-19px;transform:scale(-1)}
+.guide{border:2px dashed var(--guide);outline:1px solid var(--contrast);outline-offset:-1px;pointer-events:none}
+.lift{pointer-events:none;animation:lift .42s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes lift{0%{transform:translateY(0)}55%{opacity:.96}100%{transform:translateY(-6%) skewY(-3deg);opacity:0}}
+.rail{min-width:0}
+nav,.row,.actions,.small,.stats div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{border-bottom:2px solid;padding-bottom:14px}
+.arrows{display:flex;gap:8px}
+.arrows button{border:1.25px solid;width:44px;border-radius:50%}
+.arrows svg{width:22px;height:22px}
+h2{font-size:clamp(36px,2.92vw,50px);letter-spacing:-.062em;line-height:1.05;margin:30px 0 15px;font-weight:650}
+p{margin:0}
+.copy{font-size:clamp(18px,1.32vw,22px);line-height:1.46;letter-spacing:-.021em}
+.copy strong{font-weight:650;white-space:nowrap}
+.primary,.outline{width:100%;min-height:58px;justify-content:space-between;padding:0 20px;font-weight:600;font-size:18px;letter-spacing:-.025em;border:1.5px solid var(--ink)}
+.primary{background:var(--ink);color:white}
+.primary svg,.outline svg{width:24px;height:24px}
+#peel{margin-top:32px;min-height:64px;font-size:21px}
+#peel svg{width:30px;height:30px}
+.small{font-size:14px;color:var(--muted);justify-content:flex-start;line-height:1.35;letter-spacing:-.01em;gap:8px}
+.small svg{width:16px;height:16px;stroke-width:1.8}
+.safety{margin-top:15px}
+.row h2{font-size:32px;margin:0}
+.row{margin:18px 0 12px}
+.link{font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;font-weight:500}
+.link svg{width:16px;height:16px}
+.switch{display:flex;border:1px solid;gap:0;margin:18px 0 0}
+.switch button{min-width:0;flex:1;font-size:14px;font-weight:550;border-left:1px solid}
+.switch button:first-child{border:0}
+.switch [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#zoom{display:block;width:100%;height:auto}
+#state{margin:10px 0 16px;font-size:14px}
+label{font-weight:600;letter-spacing:-.02em}
+#limit{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+input{border:1.5px solid var(--ink);font-size:20px;letter-spacing:-.02em;background:#fffef9;width:100%;height:52px;margin-top:6px;padding:0 12px}
+input[aria-invalid=true]{border:2px solid #9e2100}
+#error{font-size:14px;color:#9e2100;margin:8px 0}
+#quick{margin:4px 0 14px;font-weight:600;font-size:15px}
+#quick span{box-shadow:inset 0 -7px var(--lilac)}
+#quick svg{width:18px}
+#legend{margin:12px 0;overflow-wrap:anywhere}
+#work{scroll-margin:16px 0}
+.art{scroll-margin-top:18px}
+#notice{font-size:14px;color:#9e2100;margin-top:10px}
+#swatch{height:15px;width:15px;border:1px solid var(--ink);background:var(--acid);flex:none}
+.stats{margin:15px 0}
+.stats div{border-top:1px solid var(--rule);padding:8px 0;font-size:15px}
+.stats dd{margin:0;font-family:monospace;font-size:16px;font-weight:bold}
+#verdict{margin:12px 0 18px;font-weight:600;letter-spacing:-.015em}
+#back{margin-top:4px}
+@media(hover:hover){
+ .arrows button:hover,.outline:hover,.switch [aria-pressed=false]:hover{background:var(--lilac)}
+ .primary:enabled:hover{background:#373733}
+ .link:hover,#quick:hover{text-decoration-thickness:2px;text-decoration-line:underline;text-underline-offset:4px}
+}
+@media(min-width:861px) and (max-width:1120px){
+ :root{--gap:48px;--gutter:24px;--rail:274px}
+ main{padding-left:145px}
+ .art{width:min(calc((100svh - 76px) * 5 / 7),calc(100vw - 540px))}
+ .stamp{align-items:flex-start;flex-direction:column;gap:7px}
+ h1{font-size:21px}
+ .edition{font-size:10px}
+}
+@media(min-width:861px) and (max-height:660px){
+ .art{width:min(410px,calc(100vw - 540px))}
+ main{padding-block:26px}
+ .edition{bottom:20px}
+ nav{padding-bottom:9px}
+}
+@media(max-width:860px){
+ body{padding:0 24px 26px}
+ .stamp{position:static;gap:7px}
+ .stamp svg{width:26px;height:28px}
+ h1{font-size:22px}
+ .edition{position:static;font-size:11px}
+ .edition span{display:none}
+ header{display:flex;align-items:center;justify-content:space-between;height:62px;max-width:480px;margin:auto}
+ main{display:flex;flex-direction:column;justify-content:flex-start;gap:21px;min-height:auto;padding:0}
+ .art{width:min(100%,max(234px,38svh),450px);margin:8px 0 0}
+ .mark{width:13px;height:13px;background-size:8px 1px,1px 8px}
+ .tl,.tr{top:-12px}.bl,.br{bottom:-12px}.tl,.bl{left:-12px}.tr,.br{right:-12px}
+ .rail{width:100%;max-width:480px}
+ nav{padding-bottom:7px}
+ .mono{font-size:11px}
+ h2{font-size:32px;margin:15px 0 7px}
+ .copy{font-size:17px;line-height:1.35}
+ #peel{margin-top:16px;min-height:54px;font-size:19px}
+ .safety{margin-top:11px;font-size:13px}
+ .row{margin:8px 0}
+ .row h2{font-size:27px}
+ .switch{margin-top:11px}
+ #state{margin:7px 0 12px}
+ #quick{margin-bottom:6px}
+ .primary,.outline{min-height:52px}
+}
+@media(min-width:650px) and (max-width:860px) and (orientation:landscape){
+ body{padding-inline:22px}
+ header{max-width:unset}
+ main{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+ .art{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.lift{animation:none;display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="stamp">
+  <svg aria-hidden="true" viewBox="0 0 36 36" fill="currentColor"><path d="M1 1H35V10L10 35H1Z"/><path d="M14 35 35 14V35Z" fill="#ff4b18"/><path d="M10 35V20Q10 10 20 10H35Z" fill="#f4f2eb"/></svg>
+  <h1>Peel Proof</h1>
+ </div>
+ <div class="edition mono"><span>Daily Surprise</span><time datetime="2027-01-01">01.01.2027</time></div>
+</header>
+<main>
+ <figure class="art" id="art">
+  <i class="mark tl"></i><i class="mark tr"></i><i class="mark bl"></i><i class="mark br"></i>
+  <div class="sheet" id="sheet"><img id="poster" alt=""><div id="guide" hidden class="guide"></div></div>
+ </figure>
+ <section class="rail" aria-label="Poster workshop">
+  <nav aria-label="Choose poster">
+   <span class="mono" id="number"></span>
+   <div class="arrows">
+    <button id="prev" aria-label="Previous poster"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+    <button id="next" aria-label="Next poster"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></svg></button>
+   </div>
+  </nav>
+  <section id="brief">
+   <h2 id="headline"></h2>
+   <p id="instruction" class="copy"></p>
+   <button id="peel" class="primary">Peel type<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 4h24v7L11 28H4Z"/><path d="M11 28v-9q0-8 8-8h9"/><path d="M17 28h11V17" stroke-dasharray="3 3"/></svg></button>
+   <p class="small safety"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="9" rx="1"/><path d="M6 9V6a4 4 0 0 1 8 0v3"/></svg>Everything else stays locked.</p>
+  </section>
+  <section id="work" aria-labelledby="step" hidden>
+   <div class="row">
+    <h2 id="step" tabindex="-1"></h2>
+    <button class="link" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 9a7 7 0 1 1 1 5M3 3v6h6"/></svg>Reset</button>
+   </div>
+   <div class="switch" id="views" role="group" aria-label="Poster view">
+    <button data-view="plate">Clean plate</button>
+    <button data-view="original">Original</button>
+    <button data-view="edited">Edited</button>
+    <button data-view="diff">Difference</button>
+   </div>
+   <canvas id="zoom" aria-hidden="true"></canvas>
+   <form id="editor" novalidate>
+    <p class="small" id="state"></p>
+    <div class="actions"><label id="label" for="line"></label><span id="limit"></span></div>
+    <input id="line" type="text" autocomplete="off" spellcheck="false" aria-describedby="limit error">
+    <p id="error" hidden></p>
+    <button class="link" id="quick" type="button"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16 3v5q0 4-4 4H3m5-5-5 5 5 5"/></svg><span></span></button>
+    <button class="primary" id="check" type="submit">Check proof<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></svg></button>
+   </form>
+   <section id="results" hidden>
+    <div class="small" id="legend"><i id="swatch"></i><span id="key"></span></div>
+    <dl class="stats">
+     <div><dt>Changed inside</dt><dd id="inside"></dd></div>
+     <div><dt>Changed outside</dt><dd id="outside"></dd></div>
+    </dl>
+    <p id="verdict"></p>
+    <button id="download" class="primary">Download SVG<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg></button>
+    <button id="back" class="link">Edit again</button>
+   </section>
+  </section>
+  <p id="notice" role="alert" hidden></p>
+ </section>
+</main>
+<div class="sr" id="live" role="status" aria-atomic="true"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const W=1000, H=1400;
+const ink='#171714', red='#ff4817', lilac='#d3c6ff';
+const fonts='Arial, Helvetica, sans-serif';
+function type(x,y,size,text,width,spacing=0,weight=700,stroke=0){
+ return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" letter-spacing="${spacing}" ${width?'textLength="'+width+'" lengthAdjust="spacingAndGlyphs"':''} ${stroke?'stroke="currentColor" stroke-width="'+stroke+'" paint-order="stroke"':''}>${text}</text>`;
+}
+function kinetic(){
+ let disks='';
+ for(let i=0;i<15;i++){
+  const x=-65+i*56,y=1220-i*20-i*i*.45;
+  const rx=128+i*6,ry=337;
+  disks+=`<g transform="translate(${x} ${y}) rotate(-31)">
+   <ellipse rx="${rx}" ry="${ry}" fill="${ink}"/>
+   <ellipse cx="17" rx="${rx}" ry="${ry}" fill="${lilac}"/>
+   <ellipse cx="33" rx="${rx-2}" ry="${ry}" fill="${ink}"/>
+   </g>`;
+ }
+ return `<g id="Vermilion-ground"><rect width="1000" height="1400" fill="${red}"/></g>
+ <g id="Exhibition-title">
+ ${type(26,245,281,'Kinetic',722,-14,700,4)}
+ ${type(32,464,281,'Type',568,-14,700,4)}
+ <g id="Spoked-mark" transform="translate(872 142)">${Array.from({length:6},(_,i)=>`<rect x="-15" y="-85" width="30" height="170" transform="rotate(${i*30})"/>`).join('')}</g>
+ </g>
+ <g id="Exhibition-dates">
+ <path d="M647 306H957" stroke="${ink}" stroke-width="6"/>
+ ${type(645,363,40,'Objects in Motion',306,-1.7)}
+ ${type(645,416,36,'12 Feb – 30 May ’27',306,-1.4)}
+
+ </g>
+ <g id="Oscillating-discs">${disks}
+ <g transform="translate(719 851.8) rotate(-31)">
+ <ellipse cx="50" rx="209" ry="337" fill="${lilac}"/>
+ <ellipse cx="50" rx="106" ry="169"/>
+ <ellipse cx="24" rx="91" ry="150" fill="${red}"/>
+ </g></g>
+ <g id="Museum-imprint">
+ <path fill="${red}" d="M0 1180H1000V1400H0Z"/>
+ <g id="Counterforms" fill="#ff7845">
+ ${Array.from({length:9},(_,i)=>`<path transform="translate(${i*58-130} 0)" d="M0 1400L128 1180h${50-i*5}L${50-i*5} 1400Z"/>`).join('')}
+ </g>
+ <path d="M42 1183H958" stroke="${ink}" stroke-width="8"/>
+ ${type(615,1265,36,'Forma Museum',244,-1.5)}
+ ${type(615,1307,36,'Rotterdam, NL',226,-1.5)}
+ <g transform="translate(882 1224) "><path d="M0 0h76L0 28Zm0 31h76L0 59Zm0 31h76L0 90Z"/></g>
+ </g>`;
+}
+const purple='#292139',lime='#d6ff59';
+function night(){
+ let tiles='';
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++){
+  tiles+=`<g transform="translate(${c*250+125} ${r*250+325}) rotate(${(c+r)*90})">
+  <path fill="${[lime,lilac,red][(r+c)%3]}" d="M-125 125V-125A250 250 0 0 1 125 125Z"/>
+  <path fill="${purple}" d="M-125 125V-52A177 177 0 0 1 52 125Z"/>
+  <path fill="${[red,lime,lilac][(r+c)%3]}" d="M-125 125V12A113 113 0 0 1-12 125Z"/>
+  </g>`;
+ }
+ return `<g id="Plum-ground"><rect width="1000" height="1400" fill="${purple}"/></g>
+ <g id="Waveform" stroke="#473957" stroke-width="7">
+ ${Array.from({length:49},(_,i)=>{const a=Math.round(16+55*Math.pow(Math.sin(i/5),2));return `<path d="M${364+i*12.4} ${100-a}v${a*2}"/>`}).join('')}
+ </g>
+ <g id="Broadcast-date" fill="${lilac}">
+ ${type(43,88,42,'Fri 23 April',217,-1.6)}
+ ${type(43,135,42,'2027',null,-1.6)}
+ <path d="M316 46v103" stroke="${lilac}" stroke-width="5"/></g>
+ <g id="Phase-pattern">${tiles}</g>
+ <g id="Programme-title" fill="${lime}">
+ ${type(32,1149,238,'Night',575,-13)}
+ ${type(356,1362,250,'Shift',600,-13)}
+ </g>
+ <g fill="${lilac}" id="Programme-credit">
+ ${type(673,1044,37,'Late radio',null,-1.5)}
+ ${type(673,1085,37,'Live sessions',null,-1.5)}
+ ${type(44,1311,40,'Relay FM',null,-1.5)}
+ ${type(44,1354,40,'102.6',null,-1.5)}</g>`;
+}
+const jobs=[
+ {id:'kinetic-type',name:'Kinetic Type',title:'Venue change',brief:'The exhibition has moved. Replace <strong>North Hall</strong> with <strong>West Hall</strong>.',label:'Venue',old:'North Hall',fix:'West Hall',art:kinetic(),mask:[34,1206,550,155],size:94,color:ink,base:red,description:'Objects in Motion, 12 February to 30 May 2027 at Forma Museum, Rotterdam. A stack of lilac and black discs on vermilion.'},
+ {id:'night-shift',name:'Night Shift',title:'Later start',brief:'The show starts an hour later. Move <strong>9 PM – 11 PM</strong> to <strong>10 PM – 12 AM</strong>.',label:'Airtime',old:'9 PM – 11 PM',fix:'10 PM – 12 AM',art:night(),mask:[357,22,610,155],size:84,color:lime,base:purple,description:'Late radio live sessions, Relay FM 102.6, Friday 23 April 2027. Quarter circles in lime, orange and lilac on plum.'}
+];
+const ctx=document.createElement('canvas').getContext('2d');
+function xml(s){
+ return s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
+}
+function render(job,line,inkOnly=false){
+ const [x,y,w,h]=job.mask;
+ let layer='';
+ if(line!==null){
+  ctx.font='bold 100px '+fonts;
+  const size=Math.min(job.size,Math.floor((w-30)*100/ctx.measureText(line).width));
+  layer=`<g id="Editable-${job.label}" clip-path="url(#Hard-mask)" fill="${job.color}"><text id="${job.label}-line" x="${x+9}" y="${Math.round(y+h/2+.34*size)}" font-size="${size}" font-weight="700" letter-spacing="${-.04*size}" xml:space="preserve">${xml(line)}</text></g>`;
+ }
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${fonts}" fill="${ink}" color="${ink}">
+ <title>${job.name}</title>
+ <defs><clipPath id="Hard-mask" clipPathUnits="userSpaceOnUse"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs>
+ ${inkOnly?'':'<g id="Clean-plate">'+job.art+'</g>'}
+ ${layer}
+</svg>`;
+}
+const MAX=22;
+const makeDraft=job=>({value:job.old,open:false,view:'plate'});
+const drafts=jobs.map(makeDraft);
+let index=0, job, draft, mode, proof, view, serial=0;
+const input=$('line'), poster=$('poster'), views=[...document.querySelectorAll('[data-view]')];
+const announce=message=>{$('live').textContent=message};
+const svgBlob=source=>new Blob([source],{type:'image/svg+xml;charset=utf-8'});
+function canvas(){
+ const c=document.createElement('canvas');
+ c.width=W;c.height=H;
+ return c;
+}
+// Preview the native raster itself, so the proof never compares two CSS layouts.
+async function raster(source){
+ const url=URL.createObjectURL(svgBlob(source));
+ try{
+  const img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
+  const c=canvas();
+  // Prefer CPU readback. GPU glyph antialiasing can vary between identical draws.
+  c.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0);
+  return c;
+ }finally{URL.revokeObjectURL(url)}
+}
+function compare(a,b,mask){
+ const [x,y,w,h]=mask, diff=canvas(), g=diff.getContext('2d');
+ const read=c=>c.getContext('2d').getImageData(0,0,W,H).data;
+ const p=read(a),q=read(b),pixels=g.createImageData(W,H),d=pixels.data;
+ let inside=0,outside=0;
+ for(let row=0,i=0;row<H;row++){
+  for(let col=0;col<W;col++,i+=4){
+   if(p[i]!==q[i]||p[i+1]!==q[i+1]||p[i+2]!==q[i+2]||p[i+3]!==q[i+3]){
+    if(col>=x && col<x+w && row>=y && row<y+h) inside++;
+    else outside++;
+    d[i]=214;d[i+1]=255;d[i+2]=89;
+   }else{
+    const v=22+.09*p[i]+.19*p[i+1]+.03*p[i+2];
+    d[i]=v;d[i+1]=v;d[i+2]=v+2;
+   }
+   d[i+3]=255;
+  }
+ }
+ g.putImageData(pixels,0,0);
+ return {diff,inside,outside};
+}
+function validation(s){
+ if(s.length>MAX)return 'Too long. Shorten the line to '+MAX+' characters or fewer.';
+ if(!s.trim())return 'Enter a line or use the suggested correction.';
+ if(/[^\x20-\x7e\u00c0-\u00ff–—‘’“”…£€°]/u.test(s))return 'Use Latin letters, numbers, spaces or common punctuation. Remove unsupported symbols.';
+ if(s!==s.trim())return 'Remove spaces at the start or end of the line.';
+ return '';
+}
+function validate(){
+ const problem=validation(input.value);
+ $('limit').textContent=input.value.length+' / '+MAX;
+ $('error').textContent=problem;
+ $('error').hidden=!problem;
+ input.setAttribute('aria-invalid',String(!!problem));
+ $('check').disabled=!!problem;
+ return problem;
+}
+function configureViews(){
+ for(const b of views){
+  const name=b.dataset.view;
+  b.hidden=mode==='proof'?name==='plate':name==='original'||name==='diff';
+  b.disabled=name==='edited' && mode==='edit' && !!validation(draft.value);
+  b.setAttribute('aria-pressed',String(name===view));
+ }
+}
+function place(c,kind){
+ const [x,y,w,h]=job.mask;
+ const zoom=$('zoom');
+ zoom.width=w;zoom.height=h;
+ zoom.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);
+ poster.src=c.toDataURL();
+ const descriptions={plate:'Clean plate. '+job.label+' layer removed.',original:'Original. '+job.label+': '+job.old,edited:'Edited view. '+job.label+': '+draft.value,diff:'Pixel difference. '+$('verdict').textContent};
+ poster.alt=job.name+'. '+descriptions[kind]+'. '+job.description;
+ $('guide').hidden=mode!=='edit';
+}
+function fail(number){
+ if(number!==serial)return;
+ $('notice').hidden=false;
+ $('notice').textContent='Could not render this SVG. Reset the poster to retry.';
+ $('check').disabled=true;
+}
+async function display(kind,peeling=false){
+ const request=++serial;
+ if(mode==='edit')$('check').disabled=!!validation(draft.value);
+ view=kind;
+ if(mode==='edit')draft.view=view;
+ configureViews();
+ $('notice').hidden=true;
+ if(mode==='proof'){
+  $('swatch').hidden=view!=='diff';
+  $('key').textContent={original:'Original • '+job.old,edited:'Edited • '+draft.value,diff:'Lime marks changed pixels. Gray is unchanged.'}[view];
+  place(proof[view],view);
+  return;
+ }
+ const line=kind==='plate'?null:kind==='original'?job.old:draft.value;
+ $('state').textContent=kind==='plate'?job.label+' layer lifted. The pattern stays in place.':'Live preview. Only the outlined area can change.';
+ try{
+  const animate=peeling && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [c,old]=await Promise.all([raster(render(job,line)),animate?raster(render(job,job.old,true)):null]);
+  if(request!==serial)return;
+  if(old){
+   old.setAttribute('aria-hidden','true');
+   old.className='lift';
+   const [x,y]=job.mask;
+   old.style.transformOrigin=(100*x/W)+'% '+(100*y/H)+'%';
+   $('sheet').append(old);
+   old.onanimationend=()=>old.remove();
+   setTimeout(()=>old.remove(),550);
+  }
+  place(c,kind);
+ }catch{fail(request)}
+}
+function layout(next){
+ mode=next;
+ $('brief').hidden=mode!=='brief';
+ $('work').hidden=mode==='brief';
+ $('results').hidden=mode!=='proof';
+ $('editor').hidden=mode!=='edit';
+ if(mode!=='proof'){
+  $('inside').textContent=$('outside').textContent=$('key').textContent=$('verdict').textContent='';
+ }
+ $('step').textContent=mode==='edit'?'Edit '+job.label.toLowerCase():'Pixel proof';
+ $('guide').hidden=true;
+ document.querySelectorAll('.lift').forEach(el=>el.remove());
+}
+function keepVisible(control){
+ const {top,bottom}=control.getBoundingClientRect();
+ // Leave room for the focus outline as well as the control.
+ if(top<8||bottom>innerHeight-8)control.scrollIntoView({block:'center'});
+}
+function revealStep(){
+ $('step').focus({preventScroll:true});
+ $('work').scrollIntoView({block:'nearest'});
+ keepVisible($('step'));
+}
+function edit(peeling=false){
+ proof=null;
+ layout('edit');
+ draft.open=true;
+ input.value=draft.value;
+ $('label').textContent=job.label+' line';
+ $('quick').querySelector('span').textContent='Use “'+job.fix+'”';
+ validate();
+ display(draft.view,peeling);
+}
+function selectJob(i){
+ index=(i+jobs.length)%jobs.length;
+ job=jobs[index];draft=drafts[index];
+ proof=null;
+ $('number').textContent='Poster 0'+(index+1)+' / 02';
+ $('headline').textContent=job.title;
+ $('instruction').innerHTML=job.brief;
+ $('sheet').style.background=job.base;
+ const [x,y,w,h]=job.mask;
+ Object.assign($('guide').style,{left:100*x/W+'%',top:100*y/H+'%',width:100*w/W+'%',height:100*h/H+'%'});
+ $('guide').style.setProperty('--guide',job.color);
+ $('guide').style.setProperty('--contrast',job.base);
+ if(draft.open)edit();
+ else{layout('brief');display('original')}
+ announce(job.name+'. '+(draft.open?'Draft restored. '+$('state').textContent:$('instruction').textContent));
+}
+function returnToPoster(event,control=event.currentTarget){
+ // Keyboard and assistive clicks have no pointer click count.
+ if(event.detail===0||control!==event.currentTarget)control.focus({preventScroll:true});
+ if(event.detail===0)keepVisible(control);
+ else if(matchMedia('(max-width:860px)').matches)$('art').scrollIntoView({block:'start'});
+}
+$('next').onclick=event=>{selectJob(index+1);returnToPoster(event)};
+$('prev').onclick=event=>{selectJob(index-1);returnToPoster(event)};
+$('peel').onclick=()=>{
+ edit(true);
+ revealStep();
+ announce(job.label+' layer lifted. Clean plate visible. Type a new line or use '+job.fix+'.');
+};
+$('reset').onclick=event=>{
+ drafts[index]=makeDraft(job);selectJob(index);
+ returnToPoster(event,$('peel'));
+};
+function change(){
+ document.querySelector('.lift')?.remove();
+ draft.value=input.value;
+ const problem=validate();
+ display(problem?'plate':'edited');
+ announce(problem||'Edited preview updated.');
+}
+input.oninput=change;
+input.onpaste=event=>{
+ const str=event.clipboardData?.getData('text');
+ if(str && /[\n\r]/.test(str)){
+  event.preventDefault();
+  $('notice').hidden=false;
+  $('notice').textContent='Paste one line at a time. Your draft is unchanged.';
+ }
+};
+$('quick').onclick=event=>{
+ input.value=job.fix;
+ change();
+ if(event.detail===0)keepVisible(event.currentTarget);
+ announce('Suggested correction applied. '+job.fix+'. Edited preview visible.');
+};
+for(const b of views)b.onclick=event=>{
+ document.querySelector('.lift')?.remove();
+ display(b.dataset.view);
+ if(event.detail===0)keepVisible(b);
+ announce(b.textContent+' view. '+(mode==='edit'?$('state').textContent:$('key').textContent));
+};
+$('editor').onsubmit=async event=>{
+ event.preventDefault();
+ if(mode!=='edit'||validate())return;
+ const request=++serial;
+ const source=render(job,draft.value);
+ $('check').disabled=true;
+ $('notice').hidden=true;
+ announce('Checking all pixels.');
+ try{
+  const [original,edited]=await Promise.all([raster(render(job,job.old)),raster(source)]);
+  if(request!==serial)return;
+  const result=compare(original,edited,job.mask);
+  proof={...result,original,edited,source};
+  layout('proof');
+  $('inside').textContent=result.inside.toLocaleString('en-US')+' px';
+  $('outside').textContent=result.outside.toLocaleString('en-US')+' px';
+  $('verdict').textContent=result.outside?'Changes outside the mask. Export blocked.':result.inside?'Only the '+job.label.toLowerCase()+' line changed.':'No change. Both renders are identical.';
+  $('download').disabled=!!result.outside;
+  display('diff');
+  revealStep();
+  announce($('verdict').textContent+' '+result.inside+' pixels changed inside, '+result.outside+' outside.');
+ }catch{fail(request)}
+};
+$('back').onclick=()=>{
+ draft.view='edited';
+ edit();
+ revealStep();
+ announce('Proof cleared. Edit the '+job.label.toLowerCase()+' line and check again.');
+};
+$('download').onclick=()=>{
+ if(!proof||proof.outside)return;
+ const url=URL.createObjectURL(svgBlob(proof.source));
+ const a=document.createElement('a');
+ a.download=job.id+'.svg';a.href=url;
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+ announce('SVG download requested. '+a.download);
+};
+selectJob(0);
+</script>
+</body>
+</html>
