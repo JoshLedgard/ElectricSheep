@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f2">
+<title>Shadow Census · Daily Surprise · January 2, 2027</title>
+<style>
+:root{--paper:#f7f7f3;--ink:#21172c;--lime:#d2f957;--red:#ff583b;--line:#c5c4bf;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;min-height:44px;min-width:44px;cursor:pointer;color:inherit;background:none;padding:0;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #2054cd;outline-offset:3px;z-index:4}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+[hidden]{display:none!important}
+.frame{width:min(92%,1510px);margin:auto}
+header,.brand,.help,.flex,.turns,.nav,.measure,.key,.switch,.drag,.action,.stripTitle,.ticket,.mark,.mode,.cutTools{display:flex;align-items:center}
+header,.switch,.stripTitle,.measure{justify-content:space-between}
+header{height:84px;border-bottom:1px solid var(--ink)}
+.brand{gap:12px;font-weight:700;letter-spacing:-.04em;font-size:21px}
+.brand svg{width:36px;height:39px;fill:currentColor;stroke:none}
+.mono,.date,.number,.dimension,.mode{font:500 13px/1.25 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.date{padding-left:20px;margin-left:9px;border-left:1px solid #aba7b0}
+.help{gap:9px;font-size:15px;font-weight:550;letter-spacing:-.02em}
+.help svg{width:21px}
+main{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(335px,1fr);column-gap:clamp(36px,4.4vw,84px);grid-template-rows:auto auto 1fr auto;grid-template-areas:"stage heading" "stage specimen" "stage note" "evidence actions";margin:clamp(24px,4vh,50px) 0 32px}
+.heading{grid-area:heading;padding-top:4px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(82px,min(7.5vw,13.9vh),132px);font-weight:700;letter-spacing:-.054em;line-height:.853;margin-left:-.04em}
+h1 span{display:block}
+.intro{font-size:clamp(18px,1.49vw,24px);line-height:1.33;letter-spacing:-.029em;margin:clamp(20px,3.3vh,40px) 0 clamp(24px,4vh,54px);max-width:25em}
+.specimen{grid-area:specimen;border-top:1px solid var(--ink);padding-top:14px}
+.number{font-size:13px;font-weight:550}
+.nav,.turns{gap:7px}
+.round,.mark{border:1px solid currentColor;border-radius:50%;justify-content:center}
+.round{display:inline-flex;align-items:center;width:44px;height:44px}
+h2{font-size:clamp(31px,2.65vw,46px);line-height:1.09;letter-spacing:-.045em;margin-top:10px}
+.note{grid-area:note;align-self:start;display:flex;align-items:start;gap:10px;margin-top:15px;font-size:clamp(17px,1.28vw,21px);line-height:1.4;letter-spacing:-.02em;padding-bottom:22px}
+.note svg{margin-top:2px;stroke-width:2}
+.actions{grid-area:actions;align-self:end;display:grid;grid-template-columns:1fr auto;gap:10px}
+.action{min-height:62px;justify-content:center;background:var(--red);gap:12px;font-size:19px;font-weight:650;letter-spacing:-.025em;color:#210f18}
+.action svg{width:25px;height:25px}
+.action[aria-pressed=true]{background:var(--ink);color:white}
+.reset{border:1px solid var(--ink);width:62px;display:grid;place-items:center}
+.stage{position:relative;grid-area:stage;background:var(--lime);isolation:isolate;min-height:clamp(480px,63vh,810px);--pad:24px;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:3px solid #2054cd;outline-offset:-4px}
+.measure,.bar{position:absolute;left:var(--pad);right:var(--pad);pointer-events:none}
+.measure{top:var(--pad);align-items:flex-start}
+.dimension{display:flex;align-items:center;gap:8px;letter-spacing:0;font-size:14px}
+.dimension svg{width:20px;height:20px}
+.count{font-size:clamp(54px,4.6vw,80px);line-height:.92;font-weight:600;letter-spacing:-.052em;margin-left:-.045em}
+.cap{font-size:15px;letter-spacing:-.02em;line-height:1.25;font-weight:550;margin-top:6px}
+.key{align-items:start;gap:17px}
+.key b{display:block;line-height:1;font-size:36px;letter-spacing:-.05em}
+.key .cap{display:flex;align-items:center;gap:6px}
+.swatch{width:14px;height:14px;background:#fa4827;border:1.4px solid var(--ink)}
+.swatch.wire{background:none;border:1.5px dashed var(--ink)}
+.bar{bottom:var(--pad);display:flex;align-items:center;justify-content:space-between}
+.turns,.cutTools{pointer-events:auto}
+.turns .round{background:var(--lime)}
+.turns .round:last-child{margin-left:5px}
+.drag{font-size:14px;letter-spacing:-.015em;gap:8px;font-weight:500}
+.drag svg{width:20px;height:20px}
+.cutTools{gap:6px}
+.mode{padding:0 13px;text-transform:none;letter-spacing:-.02em;font:bold 14px/1.15 "Helvetica Neue",Arial,sans-serif;gap:6px;border:1px solid;border-radius:25px;background:var(--lime)}
+.mode[aria-pressed=true]{color:var(--lime);background:var(--ink);border-color:var(--ink)}
+.cutLabel{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap;font-size:14px;letter-spacing:-.015em;background:var(--lime);padding:3px 8px}
+.evidence{grid-area:evidence}
+.stripTitle{min-height:62px;gap:10px}
+.stripTitle strong{font-size:20px;letter-spacing:-.04em}
+.status{font-size:15px;letter-spacing:-.015em;text-align:right}
+.tickets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ticket{position:relative;text-align:left;padding:16px clamp(12px,1.35vw,22px);gap:clamp(12px,1.2vw,22px);background:#eaeae5;min-height:100px}
+.ticket[aria-pressed=true]{background:#e5ddf8;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.print{width:clamp(50px,4.65vw,74px);aspect-ratio:1;display:block;flex:none}
+.print svg{width:100%;height:100%;display:block;stroke:none;shape-rendering:crispEdges}
+.ticket strong{display:block;font-size:21px;letter-spacing:-.045em}
+.ticket small{display:block;font-size:14px;margin-top:1px}
+.mark{margin-left:auto;width:31px;height:31px;flex:none}
+.mark svg{width:18px;height:18px;stroke-width:2.2}
+[aria-pressed=true] .mark{color:white;background:var(--ink);border-color:var(--ink)}
+dialog{background:var(--paper);color:inherit;border:none;padding:clamp(20px,4vw,42px);width:min(520px,92vw);max-height:90dvh}
+dialog::backdrop{background:#180d246b}
+dialog h2{margin:0}
+dialog p{margin-top:18px;line-height:1.5;letter-spacing:-.015em}
+dialog .flex{justify-content:space-between;gap:12px}
+dialog svg.diagram{display:block;width:100%;height:auto;margin:22px 0 12px}
+@media(hover:hover){
+.round:hover,.turns .round:hover,.reset:hover,.mode:hover{background:var(--ink);color:white;border-color:var(--ink)}
+.help:hover{text-decoration:underline;text-underline-offset:4px}
+.ticket:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.action:hover{filter:brightness(.92)}
+}
+@media(min-width:901px) and (max-height:820px){
+header{height:68px}main{margin:22px 0}.stage{min-height:clamp(430px,62vh,508px);--pad:20px}
+h1{font-size:clamp(73px,min(7.6vw,12vh),96px)}.intro{margin:17px 0 21px;font-size:18px}.specimen{padding-top:9px}h2{margin-top:4px;font-size:31px}.note{font-size:17px;margin-top:10px;padding-bottom:8px}
+.stripTitle{min-height:53px}.ticket{padding-block:12px;min-height:84px}.print{width:56px}
+}
+@media(min-width:901px) and (max-width:1150px){
+.frame{width:94%}main{column-gap:30px}.ticket{padding-inline:10px;gap:10px}.ticket strong{font-size:18px}.ticket small{font-size:13px}.mark{width:25px;height:25px}.print{width:46px}.stage{--pad:17px}
+}
+@media(min-width:901px) and (max-width:980px){
+.ticket{gap:7px;padding-inline:9px}.ticket small{display:none}.print{width:41px}.mark{width:23px;height:23px}
+}
+@media(max-width:900px){
+.frame{width:min(93%,730px)}
+header{height:67px}.brand{font-size:18px;gap:8px}.brand svg{width:30px}
+main{grid-template-areas:"heading" "specimen" "stage" "evidence" "note" "actions";grid-template-columns:100%;grid-template-rows:auto;margin:22px 0}
+h1{font-size:clamp(42px,10vw,76px);letter-spacing:-.052em}h1 span{display:inline}
+.intro{max-width:36em;margin:14px 0 20px;font-size:18px}
+.specimen{display:flex;align-items:center;justify-content:space-between;padding:6px 0;position:relative}
+.nav{position:absolute;right:0;top:50%;transform:translateY(-50%)}.switch{height:44px}
+h2{font-size:25px;margin:0 auto 0 14px}
+.stage{min-height:0;height:clamp(380px,68vw,490px);--pad:16px}
+.ticket{min-height:86px}.print{width:50px}.ticket strong{font-size:18px}.mark{width:26px;height:26px}
+.note{padding-bottom:14px}.note svg{transform:rotate(135deg)}.stripTitle{min-height:54px}
+}
+@media(max-width:620px){
+.frame{width:calc(100% - 32px)}.date{display:none}
+header{height:56px}.brand{font-size:17px}.brand svg{width:26px}.help{font-size:13px;gap:5px}.help svg{width:18px}
+main{margin:16px 0 26px}.heading{padding:0}
+h1{font-size:11.65vw}
+.intro{margin:11px 0 10px;font-size:16px;line-height:1.3}
+.number{font-size:12px;letter-spacing:0}.number .word{display:none}
+h2{font-size:21px;margin-left:9px}.nav{gap:6px}.nav .round{border:0}
+.stage{--pad:12px;height:clamp(272px,83vw,420px)}
+.count{font-size:41px}.cap,.dimension{font-size:12px;margin-top:2px}.dimension{gap:4px}.dimension svg{width:16px}
+.turns{gap:3px}.turns .round:last-child{margin-left:3px}.turns .round{border:0}
+.bar{bottom:5px;left:6px;right:13px}
+.drag{font-size:12px}.drag svg{display:none}
+.stripTitle{min-height:44px}.stripTitle strong{font-size:17px}.status{font-size:13px;line-height:1.22;max-width:68%}
+.tickets{gap:6px}
+.ticket{padding:10px 9px 7px;flex-direction:column;gap:6px;align-items:start}
+.print{width:48px}.ticket strong{font-size:17px}.ticket small{display:none}
+.mark{position:absolute;right:9px;top:10px;width:23px;height:23px}.mark svg{width:15px}
+.note{margin-top:11px;font-size:16px;gap:6px;padding-bottom:12px}.note svg{width:18px;height:18px}
+.action{min-height:54px;font-size:17px}.reset{width:54px}
+.key{gap:10px}.key b{font-size:28px}.key .cap{gap:3px}.swatch{width:11px;height:11px}
+.mode{font-size:12px;padding:0 8px}.cutTools{gap:3px}.cutLabel{bottom:48px;font-size:12px}
+}
+@media(max-width:370px){
+.frame{width:calc(100% - 24px)}.intro{font-size:15px}h2{font-size:19px}.nav{gap:0}.print{width:42px}
+.drag{width:48px;text-align:center;line-height:1.15}.turns{gap:0}.key{gap:7px}.key .cap{font-size:11px}.mode{padding:0 6px;font-size:11px}.stage{--pad:9px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+<defs>
+<symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1 12q11-16 22 0-11 16-22 0Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="M12 1 22 6.5v11L12 23 2 17.5v-11ZM2 6.5 12 12l10-5.5M12 12v11"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M6 5 2 9l4 4M2 9h10c6 0 10 2 10 5s-4 5-9 5H9"/></symbol>
+</defs>
+</svg>
+<div class="frame">
+<header>
+<div class="brand"><svg viewBox="0 0 36 39" aria-hidden="true"><path id="block" d="m18 0 8 4.4-8 4.4-8-4.4ZM9.3 5.7l8 4.4v9l-8-4.4Zm17.4 0-8 4.4v9l8-4.4Z"/><use href="#block" x="-9.3" y="15.8"/><use href="#block" x="9.3" y="15.8"/></svg>Daily Surprise<time class="date" datetime="2027-01-02">02 Jan 2027</time></div>
+<button class="help" id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.7 2.5Q12 12.4 12 14m0 3h.01"/></svg>How it works</button>
+</header>
+<main>
+<div class="heading">
+<h1>Shadow <span>Census</span></h1>
+<p class="intro">A dark square needs a cube somewhere along its line of sight. This is the largest shape that fits the selected shadows.</p>
+</div>
+<section class="specimen" aria-label="Specimen">
+<div class="switch"><span class="number"><span class="word">Specimen </span><span id="position">01 / 03</span></span>
+<div class="nav"><button class="round" id="prev" title="Previous specimen" aria-label="Previous specimen"><svg><use href="#left"/></svg></button><button class="round" id="next" aria-label="Next specimen" title="Next specimen"><svg><use href="#right"/></svg></button></div></div>
+<h2 id="name" aria-live="polite">Switchback</h2>
+</section>
+<section class="stage" aria-label="Sculpture viewer">
+<canvas tabindex="0" role="img" aria-label="3D view. Use arrow keys to orbit and Home to reset the view." aria-describedby="description"></canvas>
+<span hidden id="description"></span>
+<div class="measure">
+<div id="tally"><div class="count" id="count"></div><div class="cap">candidate cubes</div></div>
+<div class="key" id="key" hidden><div><b id="actual"></b><span class="cap"><i class="swatch"></i>original</span></div><div><b id="extra"></b><span class="cap"><i class="swatch wire"></i>surplus</span></div></div>
+<div id="cutCount" hidden><div class="count"></div><div class="cap"></div></div>
+<div id="dimension" class="dimension"><svg><use href="#cube"/></svg>8 × 8 × 8</div>
+<div class="cutTools" hidden><button class="mode" id="cut" aria-pressed="false">Cutaway</button><button class="mode" id="compare" hidden>Show solid</button></div>
+</div>
+<div class="cutLabel" hidden></div>
+<div class="bar"><div class="turns" role="group" aria-label="Orbit controls">
+<button class="round" id="leftTurn" aria-label="Turn left" title="Turn left"><svg><use href="#turn"/></svg></button>
+<button class="round" id="rightTurn" aria-label="Turn right" title="Turn right"><svg style="transform:scaleX(-1)"><use href="#turn"/></svg></button>
+<button class="round" id="upTurn" aria-label="Tilt up" title="Tilt up"><svg style="transform:rotate(90deg)"><use href="#left"/></svg></button>
+<button class="round" id="downTurn" aria-label="Tilt down" title="Tilt down"><svg style="transform:rotate(90deg)"><use href="#right"/></svg></button>
+<button class="round" id="home" aria-label="Reset view" title="Reset view"><svg><use href="#resetIcon"/></svg></button>
+</div>
+<div class="drag"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg>Drag to orbit</div></div>
+</section>
+<section class="evidence" aria-label="Silhouette selection">
+<div class="stripTitle"><strong>Evidence</strong><span id="status" class="status" role="status" aria-atomic="true"></span></div>
+<div class="tickets"></div>
+</section>
+<div class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19m0-11v11h11"/></svg><p id="note"></p></div>
+<div class="actions">
+<button class="action" id="reveal" aria-pressed="false"><svg><use href="#eye"/></svg><span>Reveal original</span></button>
+<button class="reset" id="reset" title="Reset specimen" aria-label="Reset specimen"><svg><use href="#resetIcon"/></svg></button>
+</div>
+</main>
+</div>
+<dialog aria-labelledby="guide"><div class="flex"><h2 id="guide">Reading a shadow</h2><button class="round" id="close" aria-label="Close instructions" autofocus><svg style="transform:rotate(45deg)"><use href="#plus"/></svg></button></div>
+<p>Each square in a print looks straight down a line of eight sites. A dark square needs at least one cube somewhere on that line. A light one rules out the entire line.</p>
+<svg class="diagram" viewBox="0 0 360 84" aria-label="A dark square allows any of eight sites. A light square excludes all eight." role="img">
+<defs><pattern id="sites" x="63" width="37" height="42" patternUnits="userSpaceOnUse"><path d="M1 5h30v30H1Z" stroke-width="1.2"/></pattern><pattern id="empty" x="63" width="37" height="42" patternUnits="userSpaceOnUse"><path d="m6 10 20 20m0-20L6 30" stroke-width="1.2"/></pattern></defs>
+<path fill="currentColor" d="M2 5h30v30H2Z"/><path d="M2 47h30v30H2ZM39 20h17m-5-5 5 5-5 5M39 62h17m-5-5 5 5-5 5"/>
+<path fill="#d2f957" stroke="none" d="M63 0h296v41H63Z"/><path fill="url(#sites)" stroke="none" d="M63 0h296v84H63Z"/><path fill="url(#empty)" stroke="none" d="M63 42h296v42H63Z"/>
+</svg>
+<p>The remaining sites together make the largest fitting volume. You can’t pick just any subset. Every selected dark square still needs a cube.</p>
+<p><b>Front</b> looks straight in. <b>Side</b> looks from the right, with the front edge on the left. <b>Top</b> looks down, with the front edge at the bottom. The prints stay fixed as you orbit.</p>
+<p>Tap a print to add or withdraw it. Reveal compares the volume with the original. Use the arrows to orbit or focus the sculpture and press the arrow keys. Home resets the view.</p>
+</dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const grid=Array.from({length:512},(_,i)=>[i%8,(i>>3)%8,i>>6]);
+const axes=['Front','Side','Top'];
+// Unit sites [x,y,z], right, up, toward the front. Inclusive boxes are the only source data.
+function solid(...boxes){
+  return new Set(grid.filter(p=>boxes.some(b=>p.every((v,i)=>v>=b[i]&&v<=b[i+3]))));
+}
+const steps=solid([1,6,3,3,7,3],[0,6,0,0,6,3],[2,5,3,2,5,6],[2,3,6,5,4,6],
+  [5,2,2,5,2,6],[4,0,2,6,1,2],[7,0,0,7,0,2]);
+const fork=solid([2,0,2,4,1,5],[3,2,3,4,3,4],[0,3,3,7,4,4],
+  [0,5,3,1,7,4],[6,5,3,7,6,4],[0,6,1,1,7,2],[6,5,5,7,6,6],
+  [3,4,1,4,4,2],[3,5,1,4,6,2]);
+const block=solid([1,1,1,6,6,6]);
+const shell=new Set([...block].filter(p=>p.some(v=>v===1||v===6)));
+// Print pixel in reading order, from +Z, +X, +Y. Each mask is the OR along its rays.
+function pixel([x,y,z],a){return [x+8*(7-y),7-z+8*(7-y),x+8*z][a]}
+function prints(points){return axes.map((_,a)=>new Set([...points].map(p=>pixel(p,a))))}
+const samples=[steps,fork,shell].map((truth,i)=>({
+  title:['Switchback','Split crown','Sealed cube'][i],truth,masks:prints(truth)
+}));
+// Only light rays can eliminate sites. Retaining every surviving site satisfies every dark ray.
+function hull(sample,bits){
+  return new Set(grid.filter(p=>sample.masks.every((m,a)=>!(bits&(1<<a))||m.has(pixel(p,a)))));
+}
+let index=0, sample=samples[0], selected=1, current=hull(sample,selected);
+let revealed=false,cut=false,filled=false;
+const buttons=axes.map((name,a)=>{
+  const el=document.createElement('button');
+  el.className='ticket';
+  el.setAttribute('aria-label',name);
+  el.title=['Front view','Right side · front edge at left','Top view · front edge at bottom'][a];
+  el.innerHTML='<span class="print" aria-hidden="true"></span><span><strong>'+name+'</strong><small></small></span><span class="mark"><svg><use/></svg></span>';
+  el.onclick=()=>toggleAxis(a);
+  $('.tickets').append(el);
+  return el;
+});
+function printSVG(m){
+  const cells=[...m].map(n=>'M'+(n%8*10)+' '+Math.floor(n/8)*10+'h10v10h-10Z').join('');
+  let lines='';
+  for(let i=0;i<=80;i+=10)lines+='M'+i+' 0v80M0 '+i+'h80';
+  return '<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#fff" opacity=".47"/><path d="'+lines+'" stroke="#23152e" stroke-width="1" opacity=".16"/><path d="'+cells+'" fill="currentColor"/></svg>';
+}
+function clue(){
+  const extra=current.size-sample.truth.size;
+  if(cut)return filled?'A solid block casts the same three shadows. Switch back to the shell to see the missing core.':'Every ray into the cavity hits the shell first. No exterior silhouette can see the void. Compare the solid cube.';
+  if(revealed){
+    if(!extra)return 'Each cube is the only one on at least one measured line. Remove a view to see what becomes uncertain.';
+    if(index===2)return 'The shell hides '+(block.size-shell.size)+' empty sites inside. Open Cutaway to compare it with a solid cube.';
+    if(selected===7)return 'All '+extra+' wire cubes could be added without changing a single print. Turn the fork to see where the arms overlap.';
+    return 'Solid cubes are the original. The wire outlines show extra sites. Add another print to test which ones survive.';
+  }
+  if(!selected)return 'No views selected. Add Front to rule out a line of eight cubes for each light square.';
+  if(selected===7)return [
+    'All three views are in. Reveal the original to see if any extra cubes survived.',
+    'Look between the branches. Reveal the original to see what the shadows filled in.',
+    'Three square prints agree. Reveal the original to see what they missed inside.'
+  ][index];
+  if(selected===1)return [
+    'Add Side or Top. Each light square rules out a whole line of cubes.',
+    'Add Side, then Top. Watch the space between the branches.',
+    'Add Side to trim the depth, then check whether Top changes the count.'
+  ][index];
+  const missing=axes.filter((_,a)=>!(selected&1<<a));
+  if(index===2&&missing.length===1)return 'Add '+missing[0]+'. Can another square print rule anything else out?';
+  return 'Add '+missing.join(' or ')+' to test the remaining volume from '+(missing.length===1?'the last angle.':'another angle.');
+}
+const introduction=$('.intro').textContent;
+function update(message){
+  $('.intro').textContent=cut?'The same corner is removed from both shapes so you can see inside. The prints show the uncut shapes.':
+    revealed?'Solid cubes show the original. Wire outlines mark extra sites the selected shadows can’t rule out.':introduction;
+  const n=sample.truth.size,extra=current.size-n;
+  $('#position').textContent='0'+(index+1)+' / 03';
+  if($('#name').textContent!==sample.title)$('#name').textContent=sample.title;
+  $('#count').textContent=current.size;
+  $('#actual').textContent=n;$('#extra').textContent=extra;
+  $('#key').hidden=!revealed||cut;$('#tally').hidden=revealed;
+  $('#cutCount').hidden=!cut;
+  $('#cutCount .count').textContent=filled?block.size:shell.size;
+  $('#cutCount .cap').textContent='cubes before cut';
+  $('.cutTools').hidden=!revealed||index!==2;
+  $('#dimension').hidden=!$('.cutTools').hidden;
+  $('#cut').setAttribute('aria-pressed',cut);
+  $('#compare').hidden=!cut;$('#compare').textContent=filled?'Show shell':'Show solid';
+  $('.cutLabel').hidden=!cut;
+  $('.cutLabel').textContent=(filled?'Solid counterpart':'Hollow original')+' · corner cutaway';
+  $('#reveal').setAttribute('aria-pressed',revealed);
+  $('#reveal span').textContent=revealed?'Back to volume':'Reveal original';
+  $('#note').textContent=clue();
+  $('#description').textContent=sample.title+'. '+current.size+' candidate cubes.'+(revealed?' '+n+' original, '+extra+' surplus.':'')+(cut?' '+$('.cutLabel').textContent+'. Counts refer to the uncut original and its candidates.':'');
+  buttons.forEach((b,a)=>{
+    const on=!!(selected&1<<a);
+    b.setAttribute('aria-pressed',on);
+    b.querySelector('small').textContent=on?'Included':'Add view';
+    b.querySelector('use').setAttribute('href',on?'#check':'#plus');
+    b.querySelector('.print').innerHTML=printSVG(sample.masks[a]);
+  });
+  $('#status').textContent=message;
+  draw();
+}
+function toggleAxis(a){
+  const prev=current;
+  selected^=1<<a;
+  current=hull(sample,selected);
+  const delta=current.size-prev.size,adding=!!(selected&1<<a);
+  cut=filled=false;
+  animateChange(prev,current);
+  update(axes[a]+(adding?' added':' removed')+' · '+Math.abs(delta)+' cubes '+(adding?'eliminated':'restored'));
+}
+function reset(i){
+  index=(i+samples.length)%samples.length;sample=samples[index];
+  selected=1;current=hull(sample,selected);revealed=cut=filled=false;
+  motion=null;home();
+  update('Front ruled out '+(grid.length-current.size)+' cubes');
+}
+$('#prev').onclick=()=>reset(index-1);
+$('#next').onclick=()=>reset(index+1);
+$('#reset').onclick=()=>reset(index);
+$('#reveal').onclick=()=>{
+  revealed=!revealed;motion=null;cut=filled=false;
+  update(revealed?sample.truth.size+' original + '+(current.size-sample.truth.size)+' surplus':current.size+' candidate cubes');
+};
+$('#cut').onclick=()=>{
+  cut=!cut;filled=false;motion=null;
+  if(cut)home();
+  update(cut?'Cutaway · counts use the whole shape':current.size+' candidate cubes');
+};
+$('#compare').onclick=()=>{
+  filled=!filled;
+  update((filled?block.size:sample.truth.size)+' cubes · same three prints');
+};
+$('dialog').addEventListener('click',e=>{const r=$('dialog').getBoundingClientRect();if(e.target===$('dialog')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$('dialog').close()});
+$('#help').onclick=()=>$('dialog').showModal();
+$('#close').onclick=()=>$('dialog').close();
+
+// Orthographic projection. The camera points from +Z toward +X as azimuth increases.
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+const radians=Math.PI/180;
+let yaw=30,pitch=30,motion=null,frame=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function home(){yaw=30;pitch=30;draw()}
+function turn(dx,dy){
+  yaw=(yaw+dx)%360;pitch=Math.min(90,Math.max(-90,pitch+dy));draw();
+}
+const moves={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,15],ArrowDown:[0,-15]};
+['leftTurn','rightTurn','upTurn','downTurn'].forEach((id,i)=>$('#'+id).onclick=()=>turn(...Object.values(moves)[i]));
+$('#home').onclick=home;
+canvas.onkeydown=e=>{
+  if(e.key==='Home')home();
+  else if(moves[e.key])turn(...moves[e.key]);else return;
+  e.preventDefault();
+};
+let drag=null;
+canvas.onpointerdown=e=>{
+  if(drag||e.button!==0)return;
+  canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+};
+canvas.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const speed=200/Math.min(510,canvas.clientWidth);
+  turn((drag.x-e.clientX)*speed,(e.clientY-drag.y)*speed);drag.x=e.clientX;drag.y=e.clientY;
+};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===drag?.id)drag=null};
+function animateChange(before,after){
+  motion=null;
+  if(before.size===after.size||reduced.matches)return;
+  const shrinking=before.size>after.size;
+  motion={before,shrinking,time:performance.now()};
+}
+const colors=[
+  ['#38134f','#502169','#ba91f2','#351444','#71379b','#692985'],
+  ['#b52c1b','#cc3618','#ff9b73','#94291d','#ff5532','#e94c2e']
+];
+function draw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  const dpr=Math.max(1.5,Math.min(3,devicePixelRatio));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  }
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
+  const A=yaw*radians,B=pitch*radians,sa=Math.sin(A),ca=Math.cos(A),sb=Math.sin(B),cb=Math.cos(B);
+  const cam=[sa*cb,sb,ca*cb];
+  const width=8*(Math.abs(ca)+Math.abs(sa));
+  const height=8*cb+width*Math.abs(sb);
+  const mobile=w<520;
+  const availableH=h-(mobile?94:103)-(cut?32:0);
+  const unit=Math.min((w-(mobile?22:86))/Math.max(width,10.8),availableH/Math.max(height,11.8));
+  const ox=w/2,oy=h/2+(mobile?6:-4)-(cut?13:0);
+  const project=([x,y,z])=>[ox+unit*(x*ca-z*sa),oy+unit*((x*sa+z*ca)*sb-y*cb)];
+  const dot=p=>cam[0]*p[0]+cam[1]*p[1]+cam[2]*p[2];
+  function path(points){
+    ctx.beginPath();ctx.moveTo(...points[0]);
+    for(let j=1;j<points.length;j++)ctx.lineTo(...points[j]);
+    ctx.closePath();
+  }
+  const t=motion?(performance.now()-motion.time)/320:1;
+  if(t>=1||reduced.matches)motion=null;
+  const source=cut?(filled?block:shell):motion?.shrinking?motion.before:current;
+  const sites=cut?new Set([...source].filter(p=>!p.every(v=>v>=3))):source;
+  const items=[];
+  const occupied=new Uint8Array(512);
+  const bits=[1,8,64];
+  for(const p of sites){
+    const wire=revealed&&!cut&&!sample.truth.has(p);
+    let scale=1;
+    if(motion&&motion.before.has(p)!==current.has(p)){
+      const k=Math.min(1,Math.max(0,(t-.09*p[1]/7)/.89));
+      const smooth=k*k*(3-2*k);
+      scale=motion.shrinking?1-smooth:smooth;
+    }
+    if(scale<.018)continue;
+    const c=p.map(x=>x-3.5),id=p[0]+8*p[1]+64*p[2];
+    if(scale===1&&!wire)occupied[id]=1;
+    items.push({p,c,depth:dot(c),wire,id,scale});
+  }
+  // Project each cube along one light direction onto the floor. Fill the union once.
+  if(sb>.01&&cb>.01){
+    const shadow=new Path2D();
+    for(const {c,scale,wire} of items){
+      if(wire)continue;
+      const [x,y,z]=c,r=.5*scale;
+      const pts=[[-r,-r,-r],[-r,-r,r],[r,-r,r],[r,r,r],[r,r,-r],[-r,r,-r]].map(([dx,dy,dz])=>project([x+dx+.46*(y+dy+4),-4,z+dz-.24*(y+dy+4)]));
+      shadow.moveTo(...pts[0]);for(let i=1;i<6;i++)shadow.lineTo(...pts[i]);shadow.closePath();
+    }
+    ctx.fillStyle='rgba(66,77,8,'+Math.min(.26,sb*.72,cb*.86)+')';ctx.fill(shadow);
+  }
+  // With axis-aligned, non-overlapping grid cells, centers along any shared
+  // screen ray are ordered in the camera octant. Paint far to near, even for wires.
+  items.sort((a,b)=>a.depth-b.depth);
+  const signs=cam.map(v=>v<0?-1:1);
+  const axes3=[0,1,2].filter(a=>Math.abs(cam[a])>1e-6);
+  const palette=colors[Number(revealed)];
+  ctx.lineJoin='round';
+  const line=Math.max(.58,Math.min(1.3,unit*.029));
+  for(const {c,p,wire,id,scale} of items){
+    const r=.5*scale;
+    if(wire){
+      const vertices=Array.from({length:8},(_,n)=>project(c.map((v,i)=>v+(n&1<<i?r:-r))));
+      ctx.beginPath();
+      for(let n=0;n<8;n++)for(let k=1;k<=4;k*=2)if(!(n&k)){ctx.moveTo(...vertices[n]);ctx.lineTo(...vertices[n|k])}
+      ctx.lineWidth=Math.max(.52,line*.88);ctx.strokeStyle='rgba(47,17,73,.33)';ctx.stroke();continue;
+    }
+    for(const a of axes3){
+      const sign=signs[a],b=(a+1)%3,d=(a+2)%3;
+      const next=p[a]+sign,adj=id+bits[a]*sign;
+      const inside=next>=0&&next<8;
+      if(scale===1&&inside&&occupied[adj])continue;
+      const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
+        const q=c.slice();q[a]+=sign*r;q[b]+=u*r;q[d]+=v*r;
+        return project(q);
+      });
+      path(pts);ctx.fillStyle=palette[2*a+(sign<0?1:0)];ctx.fill();
+      if(cut&&!filled&&p[a]===1&&sign>0&&p[b]>1&&p[b]<6&&p[d]>1&&p[d]<6){
+        ctx.fillStyle='rgba(69,4,34,.32)';ctx.fill();
+      }
+      // Narrow contact shading wherever another voxel meets this face at a right angle.
+      if(inside&&scale===1){
+        for(let j=0;j<4;j++){
+          const q=j%2?b:d,s=j===0||j===3?-1:1;
+          if(p[q]+s<0||p[q]+s>7||!occupied[adj+bits[q]*s])continue;
+          const from=pts[j],to=pts[(j+2)%4],edge=pts[(j+1)%4];
+          const dx=edge[0]-from[0],dy=edge[1]-from[1],l=dx*dx+dy*dy;
+          const m=((to[1]-from[1])*dx-(to[0]-from[0])*dy)/l*.74;
+          const g=ctx.createLinearGradient(...from,from[0]-dy*m,from[1]+dx*m);
+          g.addColorStop(0,'rgba(24,0,42,.45)');g.addColorStop(1,'rgba(24,0,42,0)');ctx.fillStyle=g;ctx.fill();
+        }
+      }
+      ctx.lineWidth=line;ctx.strokeStyle=revealed?'#772019':'#281035';ctx.stroke();
+      if(unit>16){
+        ctx.beginPath();ctx.moveTo(...pts[0]);ctx.lineTo(...pts[1]);ctx.lineTo(...pts[2]);ctx.lineWidth=line*.57;
+        ctx.strokeStyle='rgba(255,255,255,.26)';ctx.stroke();
+      }
+    }
+  }
+  if(motion&&!frame)frame=requestAnimationFrame(()=>{frame=0;draw()});
+}
+new ResizeObserver(draw).observe(canvas);
+reset(0);
+</script>
+</body>
+</html>
